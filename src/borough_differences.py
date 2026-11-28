@@ -2,10 +2,13 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-# Test data for now; swap in the full labeled file later
-reviews = pd.read_csv("outputs/validation_250_reviews.csv", dtype={"review_id": str})
-labels = pd.read_csv("outputs/validation_250_ai.csv", dtype={"review_id": str})
-df = reviews.merge(labels, on="review_id")
+# 2,500 classified reviews (500 per borough)
+df = pd.read_csv("outputs/sample_2500_classified.csv", dtype={"review_id": str})
+
+# Checks
+assert df["review_id"].is_unique, "Duplicate reviews"
+assert len(df) == 2500, "Expected 2,500 reviews"
+assert df["llm_sentiment"].isin(["Positive", "Negative", "Mixed", "Unclear"]).all(), "Unexpected sentiment label"
 df = df.rename(columns={"neighbourhood_group_cleansed": "borough",
                         "ave_price_quote_price_per_night": "price",
                         "review_scores_rating": "rating"})
