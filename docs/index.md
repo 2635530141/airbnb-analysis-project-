@@ -51,10 +51,37 @@ Top TF-IDF words in reviews by quarter:
 
 Score = how much more the word is used in that group than everywhere else.
 
+## Borough Differences
+
+Do the links between review sentiment, price, and rating differ by borough? We used 2,500 reviews classified by an LLM (500 per borough). Each listing's net sentiment is (positive reviews − negative reviews) / number of reviews, from −1 to 1.
+
+| Borough | Listings | r with price | r with rating | Positive | Mixed | Negative |
+|---|---|---|---|---|---|---|
+| Manhattan | 375 | −0.03 | 0.25 | 86% | 10% | 2% |
+| Brooklyn | 407 | 0.07 | 0.31 | 92% | 5% | 2% |
+| Queens | 349 | −0.08 | 0.27 | 91% | 6% | 2% |
+| Bronx | 164 | −0.02 | 0.40 | 86% | 9% | 4% |
+| Staten Island | 92 | −0.03 | 0.32 | 94% | 3% | 2% |
+
+r = correlation with net sentiment. Percentages are shares of reviews.
+
+![Net sentiment vs. price by borough](img/borough_price_scatter.png)
+
+![Net sentiment vs. rating by borough](img/borough_rating_scatter.png)
+
+![Sentiment shares by borough](img/borough_sentiment_bars.png)
+
+- Price is not related to sentiment in any borough.
+- Rating is related to sentiment in every borough, most in the Bronx and least in Manhattan.
+- The pattern is similar across boroughs. Manhattan and the Bronx have more Mixed reviews; Staten Island has the most Positive.
+
 ## Limitations
 
 - Dec 2025 has no price data.
 - Non-English reviews were removed with a simple word check, so a few may be missed.
+- About 90% of reviews are Positive, so there is little variation in sentiment.
+- 998 of 1,387 listings have only one sampled review, so their net sentiment is just 1, 0, or −1.
+- Staten Island and the Bronx have fewer listings, so their correlations are less certain.
 
 ## Next Steps
 
@@ -62,4 +89,4 @@ Score = how much more the word is used in that group than everywhere else.
 
 ## Repository
 
-Code: `src/tfidf_analysis.py`
+Code: `src/tfidf_analysis.py`, `src/borough_differences.py`
