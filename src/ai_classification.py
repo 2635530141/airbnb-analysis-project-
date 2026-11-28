@@ -206,13 +206,13 @@ SAMPLE_PER_BOROUGH = 500
 RANDOM_SEED = 42
 
 LIMIT = None               
-SLEEP_SECONDS = 15         
+SLEEP_SECONDS = 5          # pause between reviews; rate-limit errors are retried
 MAX_TRIES = 5             
 MAX_FAILURES_IN_A_ROW = 3  
 
 BOROUGH_COL = "neighbourhood_group_cleansed"
 REVIEWS_PATH = PROJECT_ROOT / "data/raw/reviews.csv"
-LISTINGS_PATH = PROJECT_ROOT / "data/processed/listings_combined_cleaned.csv"
+LISTINGS_PATH = PROJECT_ROOT / "data/processed/listings_combined_cleaned_2.csv"
 
 TAG = f"sample_{SAMPLE_PER_BOROUGH * 5}"
 SAMPLE_PATH = PROJECT_ROOT / f"outputs/{TAG}_reviews.csv"    
