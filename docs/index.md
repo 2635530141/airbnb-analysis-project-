@@ -21,25 +21,40 @@ Guests rely on reviews to decide where to stay, and hosts rely on them for futur
 
 ## Methods
 
-Reviews were classified by topic and sentiment with an LLM (Gemini), checked against 250 hand-labeled reviews.
+**Sampling:** We used stratified random sampling to select 500 reviews from each borough (2,500 in total). Equal sampling allows for balanced comparisons across boroughs while keeping API costs and processing time manageable.
+
+**Review Classification:** Using Gemini, each review was assigned up to three of seven topics and one of four sentiment categories (Positive, Negative, Mixed, and Unclear). Classification was based solely on the review text, without considering listing prices, ratings, or boroughs.
+
+**Validation and Prompt Refinement:** We manually labeled 250 reviews (50 per borough) and compared them with Gemini's classifications. After manually reviewing selected disagreements, we refined the prompt twice and evaluated the improvements using the same sample of 100 reviews.
+
+**Accuracy comparison on the same 100 reviews:**
+
+| Metric | V1 | V2 | V3 (Final) |
+|---|---:|---:|---:|
+| Topic Exact Match Accuracy | 57% | 67% | 71% |
+| Sentiment Accuracy | 96% | 97% | 96% |
+
+We selected V3 as our final prompt because it improved topic accuracy by 14 percentage points while maintaining high sentiment accuracy.
 
 ## Review Topics by Borough (RQ1)
 
 Each review was tagged with up to three of seven topics. Amenities, Host, and Location are the most common topics in every borough, but their order differs.
 
-![Percentage of reviews mentioning each topic, by borough](img/topic_proportion_heatmap.png)
+![Percentage of reviews mentioning each topic, by borough](img/topic_proportion_heatmap_revised2.png)
 
-Manhattan reviews focus on Location and mention the host much less than other boroughs. In the outer boroughs, Amenities and Host lead.
+Location is the most frequently mentioned topic in Manhattan (63.8%), while Host is mentioned considerably less often (40.8%) than in other boroughs.
 
-![Top three topics in each borough](img/top3_topics_map.png)
+![Top three topics in each borough](img/top3_topics_map_revised2.png)
 
 ## Sentiment, Price, and Rating (RQ2)
 
-We split the reviews into ten equal-sized groups (deciles) by the listing's price per person and by its rating, then took the average net sentiment in each group. Error bars show 95% confidence intervals.
+We assigned sentiment scores of +1 to Positive reviews, −1 to Negative reviews, and 0 to Mixed reviews, excluding Unclear reviews.
 
-![Net sentiment across price and rating deciles](img/sentiment_correlation_deciles.png)
+We then split the reviews into ten groups (deciles) by the listing's price per person and by its rating, and took the average net sentiment in each group. Error bars show approximate 95% confidence intervals, and the dashed line represents the overall mean sentiment score.
 
-Sentiment rises steadily with rating but stays flat across price. The lowest-rated listings have clearly less positive reviews.
+![Net sentiment across price and rating deciles](img/sentiment_correlation_deciles_revised2.png)
+
+Sentiment generally increases with listing ratings but shows no significant correlation with price per person. Reviews of the lowest-rated listings tend to be less positive.
 
 ## Borough Differences
 
@@ -53,7 +68,7 @@ Do the links between review sentiment, price, and rating differ by borough? We u
 | Bronx | 164 | −0.10 | 0.28 | 86% | 9% | 4% |
 | Staten Island | 92 | −0.26 | 0.36 | 94% | 3% | 2% |
 
-ρ = Spearman correlation with net sentiment. Percentages are shares of reviews.
+ρ = Spearman correlation with listing-level net sentiment. Percentages represent review shares within each borough and may not sum to 100% due to rounding and the omission of Unclear reviews.
 
 - Price per person is not related to sentiment in most boroughs. Staten Island is the exception: cheaper listings there get slightly more positive reviews (ρ = −0.26, p = 0.01), but it has only 92 listings.
 - Rating is related to sentiment in every borough (all p < 0.01), most in Staten Island and least in Queens.
@@ -82,6 +97,8 @@ Overall, what guests talk about depends on where they stay, but how positive the
 - Staten Island and the Bronx have fewer listings, so their correlations are less certain.
 - These are correlations, not causes. Ratings and review tone likely both reflect the same guest experiences, so one does not necessarily cause the other.
 - Topics and sentiment come from an LLM, so some labels are wrong. We checked it against 250 hand-labeled reviews, but errors remain.
+- Equal sampling across boroughs does not reflect the actual distribution of reviews across NYC.
+
 
 ## Repository
 
