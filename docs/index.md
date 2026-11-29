@@ -53,26 +53,26 @@ Score = how much more the word is used in that group than everywhere else.
 
 ## Borough Differences
 
-Do the links between review sentiment, price, and rating differ by borough? We used 2,500 reviews classified by an LLM (500 per borough). Each listing's net sentiment is (positive reviews − negative reviews) / number of reviews, from −1 to 1.
+Do the links between review sentiment, price, and rating differ by borough? We used 2,500 reviews classified by an LLM (500 per borough). Each listing's net sentiment is (positive reviews − negative reviews) / number of reviews, from −1 to 1. Price is per person per night (price / number of guests the listing accommodates).
 
-| Borough | Listings | r with price | r with rating | Positive | Mixed | Negative |
+| Borough | Listings | ρ with price per person | ρ with rating | Positive | Mixed | Negative |
 |---|---|---|---|---|---|---|
-| Manhattan | 375 | −0.03 | 0.25 | 86% | 10% | 2% |
+| Manhattan | 375 | 0.01 | 0.32 | 86% | 10% | 2% |
 | Brooklyn | 407 | 0.07 | 0.31 | 92% | 5% | 2% |
-| Queens | 349 | −0.08 | 0.27 | 91% | 6% | 2% |
-| Bronx | 164 | −0.02 | 0.40 | 86% | 9% | 4% |
-| Staten Island | 92 | −0.03 | 0.32 | 94% | 3% | 2% |
+| Queens | 349 | 0.00 | 0.17 | 91% | 6% | 2% |
+| Bronx | 164 | −0.10 | 0.28 | 86% | 9% | 4% |
+| Staten Island | 92 | −0.26 | 0.36 | 94% | 3% | 2% |
 
-r = correlation with net sentiment. Percentages are shares of reviews.
+ρ = Spearman correlation with net sentiment. Percentages are shares of reviews.
 
-![Net sentiment vs. price by borough](img/borough_price_scatter.png)
+![Net sentiment vs. price per person by borough](img/borough_price_scatter.png)
 
 ![Net sentiment vs. rating by borough](img/borough_rating_scatter.png)
 
 ![Sentiment shares by borough](img/borough_sentiment_bars.png)
 
-- Price is not related to sentiment in any borough.
-- Rating is related to sentiment in every borough, most in the Bronx and least in Manhattan.
+- Price per person is not related to sentiment in most boroughs. Staten Island is the exception: cheaper listings there get slightly more positive reviews (ρ = −0.26, p = 0.01), but it has only 92 listings.
+- Rating is related to sentiment in every borough (all p < 0.01), most in Staten Island and least in Queens.
 - The pattern is similar across boroughs. Manhattan and the Bronx have more Mixed reviews; Staten Island has the most Positive.
 
 ## Limitations
