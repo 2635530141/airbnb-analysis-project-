@@ -1,8 +1,13 @@
-# How Airbnb Prices Vary by Neighbourhood in New York City
+# What Airbnb Guests Talk About Across New York City
 
-## Research Question
+## Research Questions
 
-How do Airbnb prices vary by neighbourhood in New York City and over time?
+1. What topics do guests discuss in Airbnb reviews, and how do they differ across New York City's five boroughs?
+2. How is the sentiment of reviews related to a listing's price and rating, and does this relationship differ by borough?
+
+## Why It Matters
+
+Guests rely on reviews to decide where to stay, and hosts rely on them for future bookings. Star ratings are almost all near 5, so they say little about what guests actually value. Review text can show what matters to guests in different parts of the city, such as location in Manhattan versus the space itself in the outer boroughs. It also lets us test a common assumption: that paying more leads to a better experience.
 
 ## Team
 
