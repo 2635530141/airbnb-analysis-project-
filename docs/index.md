@@ -46,6 +46,23 @@ Location is the most frequently mentioned topic in Manhattan (63.8%), while Host
 
 ![Top three topics in each borough](img/top3_topics_map_revised2.png)
 
+### A Closer Look at Topics
+
+![Percentage of reviews mentioning each topic, all boroughs combined](img/topic_share_citywide.png)
+
+**What it shows.** The share of all 2,500 reviews (500 per borough) that mention each topic, with 95% confidence intervals. A review can have up to three topics, so the shares add up to more than 100% (227% in total; the average review has 2.3 topics).
+
+**What we find.** Amenities (62%), Host (57%), and Location (50%) are by far the most common topics, followed by Cleanliness (27%). Check-in (8%) and Price (7%) are rare. The confidence intervals are narrow (at most about ±2 percentage points), so this order is reliable. "Other" (16%) is mostly very short, generic praise such as "Great stay": in the 261 reviews tagged only Other, the median length is 4 words, and 85% have 10 words or fewer.
+
+**What it means.** Guests mostly write about the place itself, the host, and where it is. They rarely mention what they paid, even though price matters when booking. This fits the RQ2 finding below that price is not linked to how positive reviews are.
+
+**Are the borough differences real?** We tested each topic across the five boroughs, adjusting for testing seven topics.
+
+- Boroughs clearly differ on Host, Location, and Price (all p < 0.01), and less strongly on Amenities (p = 0.015). Cleanliness, Other, and Check-in show no clear difference.
+- Most of the difference comes from Manhattan: Host 41% vs. 61% in the other four boroughs, Location 64% vs. 47%, and Price 11% vs. 6%.
+- The top topic in a borough is often a near-tie with the second. In no borough is the gap between the first and second topic statistically significant (p = 0.08 to 0.85). For example, Location (64%) and Amenities (62%) are tied in Manhattan, and Host (59%) and Amenities (59%) are tied in the Bronx.
+- When very short reviews (under 10 words) are dropped, the Host and Location differences remain (p < 0.001), but the Amenities difference becomes weaker (p = 0.10).
+
 ## Sentiment, Price, and Rating (RQ2)
 
 We assigned sentiment scores of +1 to Positive reviews, −1 to Negative reviews, and 0 to Mixed reviews, excluding Unclear reviews.
@@ -55,6 +72,23 @@ We then split the reviews into ten groups (deciles) by the listing's price per p
 ![Net sentiment across price and rating deciles](img/sentiment_correlation_deciles_revised2.png)
 
 Sentiment generally increases with listing ratings but shows no significant correlation with price per person. Reviews of the lowest-rated listings tend to be less positive.
+
+### Price and Rating in One Model
+
+To look at price and rating together, we fit a logistic regression predicting whether a review is Positive (vs. Mixed or Negative) from the listing's rating, its price per person, and its borough. This uses 2,477 reviews (Unclear reviews dropped), with standard errors clustered by listing.
+
+![Predicted chance of a Positive review by rating and price, for each borough](img/rating_price_model_by_borough.png)
+
+**What it shows.** Each panel shows the predicted chance that a review is Positive. The top row varies the listing's rating, with price per person held at the borough's median. The bottom row varies price per person (log scale), with rating held at the borough's median. The blue line is the model fitted to that borough alone, with its 95% confidence band. The grey line is the citywide slope, shifted to the borough's level. The circles are the actual share of Positive reviews in each fifth of the borough's reviews.
+
+**What we find.**
+
+- Rating has a strong link (p < 0.001), and it is clear in each borough on its own (all p < 0.001). With price held at the median, the predicted chance of a Positive review rises from 67% at a 4.3 rating to 93% at 4.85 and 99% at 5.0.
+- Price has no clear link. The bottom-row lines are nearly flat: doubling the price per person multiplies the odds of a Positive review by 0.88 (95% CI 0.71 to 1.08, p = 0.23). Brooklyn alone shows a slight downward slope (p = 0.04), but not after adjusting for testing five boroughs (p = 0.22).
+- The blue and grey lines nearly overlap, so the curves do not clearly differ by borough (rating: p = 0.29; price: p = 0.69).
+- The results hold when Unclear reviews are counted as not positive, when room type is added, and when rating enters as a straight line.
+
+**What it means.** At the same price, listings with higher ratings get more positive reviews. At the same rating, paying more does not bring more positive reviews. This confirms the decile chart above with both variables in one model, and shows the pattern is the same in every borough. Like the other results, this is an association, not a cause.
 
 ## Borough Differences
 
@@ -73,6 +107,14 @@ Do the links between review sentiment, price, and rating differ by borough? We u
 - Price per person is not related to sentiment in most boroughs. Staten Island is the exception: cheaper listings there get slightly more positive reviews (ρ = −0.26, p = 0.01), but it has only 92 listings.
 - Rating is related to sentiment in every borough (all p < 0.01), most in Staten Island and least in Queens.
 - The pattern is similar across boroughs. Manhattan and the Bronx have more Mixed reviews; Staten Island has the most Positive.
+
+### How Certain Are the Borough Differences?
+
+Adding 95% confidence intervals (bootstrap for the correlations) and tests to the table above:
+
+- Manhattan (14.0%) and the Bronx (13.8%) have more reviews that are not Positive than Brooklyn (8.4%), Queens (9.2%), and Staten Island (6.0%). This difference is clear (p < 0.001).
+- The rating correlations overlap across boroughs; a test of whether they differ gives p = 0.14. The same test for price gives p = 0.07.
+- Staten Island's price correlation (−0.26) has a wide interval (−0.46 to −0.04). After adjusting for the 10 correlations in the table, p = 0.06, so this is weak evidence.
 
 ## Summary of Findings
 
