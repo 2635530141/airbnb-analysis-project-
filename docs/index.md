@@ -63,6 +63,8 @@ Overall, what guests talk about depends on where they stay, but how positive the
 - About 90% of reviews are Positive, so there is little variation in sentiment.
 - 998 of 1,387 listings have only one sampled review, so their net sentiment is just 1, 0, or −1.
 - Staten Island and the Bronx have fewer listings, so their correlations are less certain.
+- These are correlations, not causes. Ratings and review tone likely both reflect the same guest experiences, so one does not necessarily cause the other.
+- Topics and sentiment come from an LLM, so some labels are wrong. We checked it against 250 hand-labeled reviews, but errors remain.
 
 ## Repository
 
