@@ -75,6 +75,21 @@ Do the links between review sentiment, price, and rating differ by borough? We u
 - Rating is related to sentiment in every borough (all p < 0.01), most in Staten Island and least in Queens.
 - The pattern is similar across boroughs. Manhattan and the Bronx have more Mixed reviews; Staten Island has the most Positive.
 
+## Summary of Findings
+
+**RQ1: What do reviews talk about in each borough?** Amenities, Host, and Location are the top three topics in every borough. Price and Check-in are rarely mentioned anywhere. The main differences:
+
+- Manhattan is the outlier. Location is its top topic (64%), Host is mentioned much less than elsewhere (41% vs. 57–63%), and Price is mentioned about twice as often (11% vs. 5–7%).
+- Brooklyn reviews mention Amenities the most (69%).
+- The Bronx is the only borough where Host is the top topic (59%).
+- Staten Island reviews mention Cleanliness the most (32%).
+
+**RQ2: How does review sentiment relate to price and rating?** Reviews are more positive for listings with higher ratings (ρ = 0.25, p < 0.001), but not for more expensive listings (price per person: ρ = 0.02, p = 0.33).
+
+**Across boroughs:** This holds in every borough. Sentiment is linked to rating everywhere (ρ = 0.17 to 0.36), and not to price per person, except a weak negative link in Staten Island, which has few listings.
+
+Overall, what guests talk about depends on where they stay, but how positive they are tracks the listing's rating, not its price.
+
 ## Limitations
 
 - Dec 2025 has no price data.
