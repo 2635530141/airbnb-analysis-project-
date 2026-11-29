@@ -66,21 +66,6 @@ Overall, what guests talk about depends on where they stay, but how positive the
 - These are correlations, not causes. Ratings and review tone likely both reflect the same guest experiences, so one does not necessarily cause the other.
 - Topics and sentiment come from an LLM, so some labels are wrong. We checked it against 250 hand-labeled reviews, but errors remain.
 
-## Reproducibility
+## Repository
 
-Repository: <https://github.com/2635530141/airbnb-analysis-project->
-
-Raw data is not in the repository. To rerun the analysis:
-
-1. Download the New York City `listings.csv.gz` (Mar, Jun, Sep 2026) and `reviews.csv.gz` (Sep 2026) from [Inside Airbnb](https://insideairbnb.com/get-the-data/). Save them in `data/raw/` as `listings_mar.csv`, `listings_jun.csv`, `listings_sep.csv`, and `reviews.csv`.
-2. Run `src/merging_data.ipynb` to combine and clean the listings (`data/processed/listings_combined_cleaned.csv`).
-3. Run `src/sample_validation_reviews.py` to draw the 250-review validation sample, then `src/validation.py` and `src/validation_compare.py` to compare LLM and hand labels.
-4. Add a Gemini API key to a `.env` file (`GEMINI_API_KEY=...`) and run `src/ai_classification.py` to classify the 2,500-review sample (`outputs/sample_2500_classified.csv`).
-5. Run `src/analysis.ipynb` for the topic and sentiment figures (`outputs/figures/`).
-6. Run `src/borough_differences.py` for the borough comparison.
-
-## References
-
-- Inside Airbnb. (2026). *New York City Airbnb listings and reviews data, March–September 2026* [Data set]. <https://insideairbnb.com/get-the-data/>. Licensed under CC BY 4.0.
-- Google. Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`), used to classify review topics and sentiment.
-- Python libraries: pandas, NumPy, scikit-learn, SciPy, matplotlib, seaborn.
+<https://github.com/2635530141/airbnb-analysis-project->
