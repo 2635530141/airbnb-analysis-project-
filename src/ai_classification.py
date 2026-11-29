@@ -200,54 +200,155 @@ def ask_gemini(review):
 
     return result
 
-# Load human-labeled reviews
-df = pd.read_csv(
-    PROJECT_ROOT / "outputs/validation_250_reviews.csv",
-    dtype={"review_id": str}
-)
+# Settings: 500 reviews per borough (2,500 total)
 
-assert len(df) == 250
-assert df["review_id"].is_unique
+SAMPLE_PER_BOROUGH = 500
+RANDOM_SEED = 42
 
-# Load the same 100 reviews used for V2
-v2 = pd.read_csv(
-    PROJECT_ROOT / "outputs/validation_100_ai_v2.csv",
-    dtype={"review_id": str}
-)
+LIMIT = None               
+SLEEP_SECONDS = 5          # pause between reviews; rate-limit errors are retried
+MAX_TRIES = 5             
+MAX_FAILURES_IN_A_ROW = 3  
 
-assert len(v2) == 100
-assert v2["review_id"].is_unique
+BOROUGH_COL = "neighbourhood_group_cleansed"
+REVIEWS_PATH = PROJECT_ROOT / "data/raw/reviews.csv"
+LISTINGS_PATH = PROJECT_ROOT / "data/processed/listings_combined_cleaned_2.csv"
 
-df = df[df["review_id"].isin(v2["review_id"])].copy()
+TAG = f"sample_{SAMPLE_PER_BOROUGH * 5}"
+SAMPLE_PATH = PROJECT_ROOT / f"outputs/{TAG}_reviews.csv"    
+OUTPUT_PATH = PROJECT_ROOT / f"outputs/{TAG}_ai.csv"          
+FINAL_PATH = PROJECT_ROOT / f"outputs/{TAG}_classified.csv"  
+ERROR_PATH = PROJECT_ROOT / f"outputs/{TAG}_errors.csv"   
 
-assert len(df) == 100
-assert set(df["review_id"]) == set(v2["review_id"])
+# Read IDs as text so long numbers stay exact
+ID_DTYPES = {"review_id": str, "listing_id": str}
 
-print("Total reviews:", len(df))
 
-# Classify 100 reviews using Prompt V3
-OUTPUT_PATH = (
-    PROJECT_ROOT / "outputs/validation_100_ai_v3.csv"
-)
+# 1. Sampling: same review pool as sample_validation_reviews.py
+if SAMPLE_PATH.exists():
+    # Reuse the saved sample so every run classifies the same reviews
+    sample = pd.read_csv(SAMPLE_PATH, dtype=ID_DTYPES)
+    print(f"Loaded existing sample: {SAMPLE_PATH.name}")
 
-# Check previously classified reviews
-if OUTPUT_PATH.exists():
-    done = set(
-        pd.read_csv(
-            OUTPUT_PATH,
-            dtype={"review_id": str}
-        )["review_id"]
+else:
+    reviews = pd.read_csv(
+        REVIEWS_PATH,
+        usecols=["listing_id", "id", "date", "comments"],
+        dtype={"id": str, "listing_id": str}
     )
+    listings = pd.read_csv(LISTINGS_PATH, dtype={"id": str})
+
+    # Filter reviews by date (same window as the validation sample)
+    reviews = reviews[reviews["date"].between("2025-10-01", "2026-09-14")]
+    reviews = reviews.dropna(subset=["comments"])
+    reviews = reviews[reviews["comments"].astype(str).str.strip() != ""]
+    reviews = reviews.rename(columns={"id": "review_id"})
+    reviews = reviews.drop_duplicates(subset="review_id")
+
+    # Merge reviews with listings to get the borough
+    df = reviews.merge(listings, left_on="listing_id", right_on="id")
+
+    print("Available reviews per borough:")
+    print(df[BOROUGH_COL].value_counts().to_string())
+
+    # Randomly select 500 reviews from each borough
+    parts = []
+    for borough, group in df.groupby(BOROUGH_COL):
+        n = min(SAMPLE_PER_BOROUGH, len(group))
+        if n < SAMPLE_PER_BOROUGH:
+            print(f"WARNING: {borough} has only {len(group)} reviews; using all of them.")
+        parts.append(group.sample(n=n, random_state=RANDOM_SEED))
+
+    cols = [
+        BOROUGH_COL,
+        "listing_id",
+        "review_id",
+        "date",
+        "comments",
+        "ave_price_quote_price_per_night",
+        "review_scores_rating"
+    ]
+
+    sample = (
+        pd.concat(parts)[cols]
+        .sample(frac=1, random_state=RANDOM_SEED)
+        .reset_index(drop=True)
+    )
+
+    sample.to_csv(SAMPLE_PATH, index=False, encoding="utf-8-sig")
+    print(f"Saved sample: {SAMPLE_PATH.name}")
+
+assert sample["review_id"].is_unique
+assert sample[BOROUGH_COL].nunique() == 5
+
+print("\nTotal reviews:", len(sample))
+print(sample[BOROUGH_COL].value_counts().to_string())
+
+
+
+# 2. Classification: same prompt and columns as validation_100_ai_v3.csv
+def classify_with_retry(review):
+    """Call ask_gemini(); if it fails, wait and try again."""
+    for attempt in range(1, MAX_TRIES + 1):
+        try:
+            return ask_gemini(review), None
+        except Exception as e:
+            error = f"{type(e).__name__}: {e}"
+            print(f"  attempt {attempt}/{MAX_TRIES} failed: {error[:200]}")
+            if attempt < MAX_TRIES:
+                time.sleep(20 * 2 ** (attempt - 1)) 
+    return None, error
+
+
+if OUTPUT_PATH.exists():
+    done = set(pd.read_csv(OUTPUT_PATH, dtype={"review_id": str})["review_id"])
 else:
     done = set()
 
+left = (~sample["review_id"].isin(done)).sum()
+print(f"\nModel: {GEMINI_MODEL}")
+print(f"Left to classify: {left} (at least {left * SLEEP_SECONDS / 3600:.1f} hours)")
+
+classified_this_run = 0
+failures_in_a_row = 0
+
 # Classify each review
-for row in df.itertuples():
+for row in sample.itertuples():
 
     if row.review_id in done:
         continue
 
-    result = ask_gemini(row.comments)
+    if LIMIT is not None and classified_this_run >= LIMIT:
+        print(f"LIMIT of {LIMIT} reached.")
+        break
+
+    result, error = classify_with_retry(row.comments)
+
+    if result is None:
+        # Log the failure and move on; rerun the script later to retry it
+        pd.DataFrame([{
+            "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "review_id": row.review_id,
+            "error": error
+        }]).to_csv(
+            ERROR_PATH,
+            mode="a",
+            header=not ERROR_PATH.exists(),
+            index=False,
+            encoding="utf-8"
+        )
+        failures_in_a_row += 1
+        print(f"Skipped {row.review_id} after {MAX_TRIES} attempts")
+
+        if failures_in_a_row >= MAX_FAILURES_IN_A_ROW:
+            print(
+                f"Stopped: {failures_in_a_row} reviews failed in a row "
+                "(daily quota or API problem?). Rerun later to continue."
+            )
+            break
+        continue
+
+    failures_in_a_row = 0
 
     output = pd.DataFrame([{
         "review_id": row.review_id,
@@ -266,9 +367,25 @@ for row in df.itertuples():
     )
 
     done.add(row.review_id)
+    classified_this_run += 1
 
-    print(f"Completed: {len(done)}/{len(df)}")
+    print(f"Completed: {len(done)}/{len(sample)}")
 
-    time.sleep(15)
+    time.sleep(SLEEP_SECONDS)
 
-print("Classification finished.")
+
+if OUTPUT_PATH.exists():
+    ai = pd.read_csv(OUTPUT_PATH, dtype={"review_id": str})
+    ai = ai.drop_duplicates(subset="review_id", keep="last")
+
+    final = sample.merge(ai, on="review_id", how="left")
+    final.to_csv(FINAL_PATH, index=False, encoding="utf-8-sig")
+
+    n_done = final["llm_sentiment"].notna().sum()
+    print(f"\nSaved {FINAL_PATH.name}: {n_done}/{len(final)} reviews classified")
+    print(pd.crosstab(final[BOROUGH_COL], final["llm_sentiment"]))
+
+    if n_done == len(final):
+        print("Classification finished.")
+    else:
+        print("Not finished yet. Run the script again to continue.")
