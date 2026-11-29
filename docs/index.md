@@ -23,6 +23,24 @@ Guests rely on reviews to decide where to stay, and hosts rely on them for futur
 
 Reviews were classified by topic and sentiment with an LLM (Gemini), checked against 250 hand-labeled reviews.
 
+## Review Topics by Borough (RQ1)
+
+Each review was tagged with up to three of seven topics. Amenities, Host, and Location are the most common topics in every borough, but their order differs.
+
+![Percentage of reviews mentioning each topic, by borough](img/topic_proportion_heatmap.png)
+
+Manhattan reviews focus on Location and mention the host much less than other boroughs. In the outer boroughs, Amenities and Host lead.
+
+![Top three topics in each borough](img/top3_topics_map.png)
+
+## Sentiment, Price, and Rating (RQ2)
+
+We split the reviews into ten equal-sized groups (deciles) by the listing's price per person and by its rating, then took the average net sentiment in each group. Error bars show 95% confidence intervals.
+
+![Net sentiment across price and rating deciles](img/sentiment_correlation_deciles.png)
+
+Sentiment rises steadily with rating but stays flat across price. The lowest-rated listings have clearly less positive reviews.
+
 ## Borough Differences
 
 Do the links between review sentiment, price, and rating differ by borough? We used 2,500 reviews classified by an LLM (500 per borough). Each listing's net sentiment is (positive reviews − negative reviews) / number of reviews, from −1 to 1. Price is per person per night (price / number of guests the listing accommodates).
@@ -36,12 +54,6 @@ Do the links between review sentiment, price, and rating differ by borough? We u
 | Staten Island | 92 | −0.26 | 0.36 | 94% | 3% | 2% |
 
 ρ = Spearman correlation with net sentiment. Percentages are shares of reviews.
-
-![Net sentiment vs. price per person by borough](img/borough_price_scatter.png)
-
-![Net sentiment vs. rating by borough](img/borough_rating_scatter.png)
-
-![Sentiment shares by borough](img/borough_sentiment_bars.png)
 
 - Price per person is not related to sentiment in most boroughs. Staten Island is the exception: cheaper listings there get slightly more positive reviews (ρ = −0.26, p = 0.01), but it has only 92 listings.
 - Rating is related to sentiment in every borough (all p < 0.01), most in Staten Island and least in Queens.
