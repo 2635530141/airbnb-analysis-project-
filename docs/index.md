@@ -1,4 +1,4 @@
-<img width="451" height="493" alt="image" src="https://github.com/user-attachments/assets/78d3fff4-d2f5-4355-b166-1c55aff41992" />
+<img width="251" height="293" alt="image" src="https://github.com/user-attachments/assets/78d3fff4-d2f5-4355-b166-1c55aff41992" />
 
 
 # What Airbnb Guests Talk About Across New York City
