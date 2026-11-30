@@ -34,6 +34,8 @@ Justin Kaye, Stephen Wu, David He, Deanne Balsbaugh, Anne Kim
 | Topic Exact Match Accuracy | 57% | 67% | 71% |
 | Sentiment Accuracy | 96% | 97% | 96% |
 
+Topic exact match accuracy requires all assigned topics to match the human labels exactly. Since each review can have up to three topics, even a partial match is counted as incorrect.
+
 We selected V3 as our final prompt because it improved topic accuracy by 14 percentage points while maintaining high sentiment accuracy.
 
 ## Overall Sentiment Distribution
@@ -77,7 +79,7 @@ We selected V3 as our final prompt because it improved topic accuracy by 14 perc
 
 ## Sentiment, Price, and Rating (RQ2)
 
-**What it shows.** We assigned sentiment scores of +1 to Positive reviews, −1 to Negative reviews, and 0 to Mixed reviews, excluding Unclear reviews.
+**What it shows.** We assigned sentiment scores of +1 to Positive reviews, −1 to Negative reviews, and 0 to Mixed reviews, excluding Unclear reviews. Price per person is calculated by dividing the nightly listing price by its maximum guest capacity.
 
 We then split the reviews into ten groups (deciles) by the listing's price per person and by its rating, and took the average net sentiment in each group. Error bars show approximate 95% confidence intervals, and the dashed line represents the overall mean sentiment score.
 
