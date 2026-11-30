@@ -150,13 +150,13 @@ Overall, what guests talk about varies across boroughs, while review sentiment i
 
 ## Limitations
 
-- Dec 2025 has no price data.
-- About 90% of reviews are Positive, so there is little variation in sentiment.
-- 998 of 1,387 listings have only one sampled review, so their net sentiment is just 1, 0, or −1.
-- Staten Island and the Bronx have fewer listings, so their correlations are less certain.
-- These are correlations, not causes. Ratings and review tone likely both reflect the same guest experiences, so one does not necessarily cause the other.
-- Topics and sentiment come from an LLM, so some labels are wrong. We checked it against 250 hand-labeled reviews, but errors remain.
-- Equal sampling across boroughs does not reflect the actual distribution of reviews across NYC.
+- Price data is unavailable for December 2025.
+- Approximately 90% of reviews are Positive, resulting in limited variation in sentiment.
+- 998 of 1,387 listings have only one sampled review, meaning their net sentiment scores are limited to +1, 0, or −1.
+- Staten Island and the Bronx have fewer sampled listings, making their correlation estimates less precise.
+- Correlation does not imply causation. Listing ratings and review sentiment may both reflect the same guest experiences.
+- Review topics and sentiments were classified using an LLM. Although we validated the classifications against 250 hand-labeled reviews, some classification errors may remain.
+- Equal sampling across boroughs allows for balanced comparisons but does not reflect the actual distribution of reviews across NYC.
 
 
 ## Repository
