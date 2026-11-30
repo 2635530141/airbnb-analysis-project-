@@ -42,9 +42,7 @@ We selected V3 as our final prompt because it improved topic accuracy by 14 perc
 
 ![Overall sentiment distribution](img/overall_sentiment_distribution.png)
 
-**What we find.** Most reviews are Positive (89.7%), followed by Mixed (6.8%), Negative (2.6%), and Unclear (0.9%).
-
-**What it means.** The highly imbalanced distribution limits the variation in review sentiment, which is important to consider in the subsequent analysis.
+**What we find.** The sentiment distribution is heavily skewed toward Positive reviews (89.7%), followed by Mixed (6.8%), Negative (2.6%), and Unclear (0.9%).
 
 ## Review Topics Across NYC (RQ1)
 
