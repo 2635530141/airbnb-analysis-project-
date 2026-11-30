@@ -36,17 +36,19 @@ Justin Kaye, Stephen Wu, David He, Deanne Balsbaugh, Anne Kim
 
 We selected V3 as our final prompt because it improved topic accuracy by 14 percentage points while maintaining high sentiment accuracy.
 
-## Review Topics by Borough (RQ1)
+## Overall Sentiment Distribution
 
-**What it shows.** Each review was tagged with up to three of seven topics. The heatmap shows the percentage of reviews mentioning each topic within each borough.
+**What it shows.** The distribution of the four sentiment categories across all 2,500 sampled reviews (500 per borough).
 
-![Percentage of reviews mentioning each topic, by borough](img/topic_proportion_heatmap_revised2.png)
+![Overall sentiment distribution](img/overall_sentiment_distribution.png)
 
-**What we find.** Amenities, Host, and Location are the three most frequently mentioned topics in every borough, but their order differs. Location is the most frequently mentioned topic in Manhattan (63.8%), while Host is mentioned considerably less often (40.8%) than in other boroughs.
+**What we find.** Most reviews are Positive (89.7%), followed by Mixed (6.8%), Negative (2.6%), and Unclear (0.9%).
 
-![Top three topics in each borough](img/top3_topics_map_revised2.png)
+**What it means.** The highly imbalanced distribution limits the variation in review sentiment, which is important to consider in the subsequent analysis.
 
-### A Closer Look at Topics
+## Review Topics Across NYC (RQ1)
+
+### Overall Topic Distribution
 
 **What it shows.** The share of all 2,500 reviews (500 per borough) that mention each topic, with 95% confidence intervals. A review can have up to three topics, so the shares add up to more than 100% (227% in total; the average review has 2.3 topics).
 
@@ -56,9 +58,21 @@ We selected V3 as our final prompt because it improved topic accuracy by 14 perc
 
 **What it means.** Guests mostly write about the place itself, the host, and where it is. Guests rarely mention price in their reviews. However, how often price is mentioned does not necessarily reflect how important it is when booking.
 
+### Review Topics by Borough
+
+**What it shows.** The heatmap shows the percentage of reviews mentioning each topic within each borough.
+
+![Percentage of reviews mentioning each topic, by borough](img/topic_proportion_heatmap_revised2.png)
+
+**What we find.** Amenities, Host, and Location are the three most frequently mentioned topics in every borough, but their order differs. Location is the most frequently mentioned topic in Manhattan (63.8%), while Host is mentioned considerably less often (40.8%) than in other boroughs.
+
+![Top three topics in each borough](img/top3_topics_map_revised2.png)
+
+### Statistical Differences Across Boroughs
+
 **Are the borough differences real?** We tested each topic across the five boroughs, adjusting for testing seven topics.
 
-- Boroughs clearly differ on Host, Location, and Price (all p < 0.01), and less strongly on Amenities (p = 0.015). Cleanliness, Other, and Check-in show no clear difference.
+- Boroughs differ significantly on Host, Location, and Price (all p < 0.01), as well as Amenities (p = 0.015). Cleanliness, Other, and Check-in show no clear difference.
 - Most of the difference comes from Manhattan: Host 41% vs. 61% in the other four boroughs, Location 64% vs. 47%, and Price 11% vs. 6%.
 - The top topic in a borough is often closely followed by the second. In no borough is the gap between the first and second topic statistically significant (p = 0.08 to 0.85). For example, Location (64%) and Amenities (62%) have similar mention rates in Manhattan, as do Host (59%) and Amenities (59%) in the Bronx.
 - When very short reviews (under 10 words) are dropped, the Host and Location differences remain (p < 0.001), but the Amenities difference becomes weaker (p = 0.10).
@@ -90,7 +104,7 @@ To look at price and rating together, we fit a logistic regression predicting wh
 
 **What it means.** At the same price, listings with higher ratings tend to receive more positive reviews. After accounting for rating, price per person shows no significant relationship with the probability of a Positive review. This supports the findings from the decile chart above. We found no significant evidence that these relationships differ across boroughs. Like the other results, these are associations, not causes.
 
-## Borough Differences
+### Borough Differences
 
 **What it shows.** The table compares the relationships between review sentiment, price, and rating across the five boroughs.
 We used 2,500 reviews classified by an LLM (500 per borough). Each listing's net sentiment is (positive reviews − negative reviews) / number of reviews, from −1 to 1. Price is per person per night (price / number of guests the listing accommodates).
@@ -111,7 +125,7 @@ We used 2,500 reviews classified by an LLM (500 per borough). Each listing's net
 - Rating is related to sentiment in every borough (all p < 0.01), most in Staten Island and least in Queens.
 - The pattern is similar across boroughs. Manhattan and the Bronx have more Mixed reviews; Staten Island has the most Positive.
 
-### How Certain Are the Borough Differences?
+#### How Certain Are the Borough Differences?
 
 Adding 95% confidence intervals (bootstrap for the correlations) and tests to the table above:
 
