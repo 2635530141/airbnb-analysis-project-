@@ -1,0 +1,131 @@
+{%- comment -%}
+  The page title. Jekyll reads it from the Markdown only when the file starts with its heading;
+  if something (a logo, a note) comes first, take the text of the first h1 instead.
+{%- endcomment -%}
+{%- assign doc_title = page.title -%}
+{%- if doc_title == nil or doc_title == '' -%}
+  {%- assign h1_parts = content | split: '<h1' -%}
+  {%- if h1_parts.size > 1 -%}
+    {%- assign h1_attrs = h1_parts[1] | split: '>' | first -%}
+    {%- assign doc_title = h1_parts[1] | split: '</h1>' | first | remove_first: h1_attrs | remove_first: '>' | strip_html | strip -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if doc_title == nil or doc_title == '' -%}{%- assign doc_title = site.title -%}{%- endif -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#002676">
+  <title>{{ doc_title | escape_once }}</title>
+  {% seo title=false %}
+  <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="preload" href="{{ '/assets/fonts/newsreader-normal-var-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ '/assets/fonts/public-sans-normal-var-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+</head>
+<body>
+{%- comment -%}
+  Section list, built at build time so the navigation exists without JavaScript and its space is
+  reserved. Reads the h2 and h3 tags kramdown emits (with or without other attributes before the
+  id), skips headings without an id or text, and lists an h3 that comes before any h2 at the top
+  level. site.js re-reads the headings from the DOM afterwards, so anything this misses is still listed.
+{%- endcomment -%}
+{%- capture toc -%}
+  {%- assign li_open = false -%}{%- assign ol_open = false -%}
+  {%- assign h2_parts = content | split: '<h2' -%}
+  {%- for h2_part in h2_parts -%}
+    {%- unless forloop.first -%}
+      {%- assign h2_attrs = h2_part | split: '>' | first -%}
+      {%- assign h2_id = '' -%}
+      {%- if h2_attrs contains ' id="' -%}{%- assign h2_id = h2_attrs | split: ' id="' | last | split: '"' | first -%}{%- endif -%}
+      {%- assign h2_text = h2_part | split: '</h2>' | first | remove_first: h2_attrs | remove_first: '>' | strip_html | strip -%}
+      {%- if h2_id != '' and h2_text != '' -%}
+        {%- if ol_open -%}</ol>{%- assign ol_open = false -%}{%- endif -%}
+        {%- if li_open -%}</li>{%- endif -%}
+        <li><a href="#{{ h2_id }}">{{ h2_text }}</a>{%- assign li_open = true -%}
+      {%- endif -%}
+    {%- endunless -%}
+    {%- assign h3_parts = h2_part | split: '<h3' -%}
+    {%- for h3_part in h3_parts offset: 1 -%}
+      {%- assign h3_attrs = h3_part | split: '>' | first -%}
+      {%- assign h3_id = '' -%}
+      {%- if h3_attrs contains ' id="' -%}{%- assign h3_id = h3_attrs | split: ' id="' | last | split: '"' | first -%}{%- endif -%}
+      {%- assign h3_text = h3_part | split: '</h3>' | first | remove_first: h3_attrs | remove_first: '>' | strip_html | strip -%}
+      {%- if h3_id == '' or h3_text == '' -%}{%- continue -%}{%- endif -%}
+      {%- if li_open -%}{%- unless ol_open -%}<ol>{%- assign ol_open = true -%}{%- endunless -%}{%- endif -%}
+      <li><a href="#{{ h3_id }}">{{ h3_text }}</a></li>
+    {%- endfor -%}
+  {%- endfor -%}
+  {%- if ol_open -%}</ol>{%- endif -%}{%- if li_open -%}</li>{%- endif -%}
+{%- endcapture %}
+  <a class="skip-link" href="#Main">Skip to content</a>
+
+  <div class="page">
+    <header class="masthead">
+      <!-- Reading progress: filled in by site.js as the page scrolls. -->
+      <div class="progress" data-progress aria-hidden="true"></div>
+      <!-- Below 1180px: sticky contents bar. Native <details>, so it opens without JavaScript. -->
+      <details class="tocbar" data-tocbar>
+        <summary>
+          <span class="tocbar-row">
+            <span class="tocbar-label" data-toc-current>On this page</span>
+            <svg class="icon tocbar-chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>
+          </span>
+        </summary>
+        <nav class="tocbar-panel" aria-label="On this page">
+          <ol class="toc" data-toc>{{ toc }}</ol>
+        </nav>
+      </details>
+      <!-- 1180px and up: persistent rail. -->
+      <nav class="rail" aria-labelledby="RailLabel">
+        <p class="rail-label" id="RailLabel">On this page</p>
+        <ol class="toc" data-toc>{{ toc }}</ol>
+      </nav>
+    </header>
+
+    {%- comment -%} The Markdown, untouched; tables gain a scroll wrapper at build time so it works without JavaScript. {%- endcomment %}
+    {% capture article %}{{ content }}{% endcapture -%}
+    <main class="article" id="Main" tabindex="-1" data-content>
+      {{ article | replace: '<table', '<div class="table-wrap" data-wrap><table' | replace: '</table>', '</table></div>' }}
+    </main>
+
+    <footer class="colophon">
+      <div class="colophon-inner">
+        <p class="colophon-title">{{ doc_title | escape_once }}</p>
+        <a class="colophon-top" href="#Main">Back to top</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Short confirmations from site.js ("Link copied"). -->
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <!-- Chart viewer. Opened by site.js; the image element is created on demand. -->
+  <dialog class="viewer" data-viewer aria-label="Enlarged chart">
+    <div class="viewer-bar">
+      <button type="button" class="viewer-btn" data-viewer-prev aria-label="Previous chart">
+        <svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>
+      </button>
+      <span class="viewer-count" data-viewer-count aria-live="polite"></span>
+      <button type="button" class="viewer-btn" data-viewer-next aria-label="Next chart">
+        <svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+      </button>
+      <button type="button" class="viewer-btn" data-viewer-out aria-label="Zoom out">
+        <svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h10"/></svg>
+      </button>
+      <button type="button" class="viewer-btn" data-viewer-in aria-label="Zoom in">
+        <svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h10M8 3v10"/></svg>
+      </button>
+      <button type="button" class="viewer-btn viewer-close" data-viewer-close>
+        <span>Close</span>
+        <svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+    <div class="viewer-stage" data-viewer-stage tabindex="0"></div>
+  </dialog>
+
+  <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+</body>
+</html>
