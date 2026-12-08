@@ -162,6 +162,24 @@ Overall, what guests talk about varies across boroughs, while review sentiment i
 - Equal sampling across boroughs allows for balanced comparisons but does not reflect the actual distribution of reviews across NYC.
 
 
-## Repository
+## Reproducibility
 
-<https://github.com/2635530141/airbnb-analysis-project->
+Code and outputs: <https://github.com/2635530141/airbnb-analysis-project->
+
+Raw data is not stored in the repository. To rerun the analysis:
+
+1. Download the New York City `listings.csv.gz` files for March, June, and September 2026 and the `reviews.csv.gz` file from [Inside Airbnb](https://insideairbnb.com/get-the-data/). Unzip them into `data/raw/` as `listings_mar.csv`, `listings_jun.csv`, `listings_sep.csv`, and `reviews.csv`.
+2. Run `python src/merge_listings.py` to combine and filter the listings used for sampling (`data/processed/listings_combined_cleaned_2.csv`).
+3. Run `src/merging_data.ipynb` to build the listings file with guest capacity used for price per person (`data/processed/listings_combined_cleaned.csv`).
+4. Run `python src/sample_validation_reviews.py` to draw the 250-review validation sample (50 per borough), which we labeled by hand. `python src/validation.py` and `python src/validation_compare.py` compare the hand labels with Gemini's. The AI labels in `outputs/validation_*` came from earlier versions of the prompt.
+5. Add a Gemini API key to a `.env` file (`GEMINI_API_KEY=...`) and run `python src/ai_classification.py` to sample and classify the 2,500 reviews (`outputs/sample_2500_classified.csv`). The sample uses a fixed random seed (42).
+6. Run `src/analysis_2.ipynb` for the topic and sentiment figures (`outputs/figures/`).
+7. Run `python src/borough_differences.py` for the borough comparison (`outputs/borough_correlations.csv`).
+
+Run the scripts from the repository root and the notebooks from `src/`.
+
+## References
+
+- Inside Airbnb. (2026). *New York City Airbnb listings and reviews, March–September 2026* [Data set]. <https://insideairbnb.com/get-the-data/>. Licensed under CC BY 4.0.
+- Google. (2026). Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) [Large language model]. Used to classify review topics and sentiment.
+- Python libraries: pandas, NumPy, SciPy, plotnine, GeoPandas, geodatasets, seaborn, matplotlib, google-genai, python-dotenv.
