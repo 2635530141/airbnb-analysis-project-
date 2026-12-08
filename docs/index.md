@@ -110,31 +110,31 @@ To look at price and rating together, we fit a logistic regression predicting wh
 ### Borough Differences
 
 **What it shows.** The table compares the relationships between review sentiment, price, and rating across the five boroughs.
-We used 2,500 reviews classified by an LLM (500 per borough). Each listing's net sentiment is (positive reviews − negative reviews) / number of reviews, from −1 to 1. Price is per person per night (price / number of guests the listing accommodates).
+We used 2,500 reviews classified by an LLM (500 per borough). Each listing's net sentiment is the average of its review scores (+1 Positive, 0 Mixed, −1 Negative; Unclear reviews dropped, as above), from −1 to 1. Price is per person per night (price / number of guests the listing accommodates).
 
 | Borough | Listings | ρ with price per person | ρ with rating | Positive | Mixed | Negative |
 |---|---|---|---|---|---|---|
-| Manhattan | 375 | 0.01 | 0.32 | 86% | 10% | 2% |
-| Brooklyn | 407 | 0.07 | 0.31 | 92% | 5% | 2% |
-| Queens | 349 | 0.00 | 0.17 | 91% | 6% | 2% |
-| Bronx | 164 | −0.10 | 0.28 | 86% | 9% | 4% |
-| Staten Island | 92 | −0.26 | 0.36 | 94% | 3% | 2% |
+| Manhattan | 371 | 0.02 | 0.34 | 86% | 10% | 2% |
+| Brooklyn | 403 | 0.04 | 0.29 | 92% | 5% | 2% |
+| Queens | 346 | 0.01 | 0.19 | 91% | 6% | 2% |
+| Bronx | 163 | −0.10 | 0.29 | 86% | 9% | 4% |
+| Staten Island | 92 | −0.21 | 0.36 | 94% | 3% | 2% |
 
 ρ = Spearman correlation with listing-level net sentiment. Percentages represent review shares within each borough and may not sum to 100% due to rounding and the omission of Unclear reviews.
 
 **What we find.**
 
-- Price per person shows no significant relationship with sentiment in most boroughs. Staten Island shows a negative correlation (ρ = −0.26), but this is not statistically significant after adjusting for multiple comparisons (p = 0.06).
-- Rating is related to sentiment in every borough (all p < 0.01), most in Staten Island and least in Queens.
+- Price per person shows no significant relationship with sentiment in any borough. Staten Island shows a negative correlation (ρ = −0.21, p = 0.045), but it is not significant after adjusting for the 10 correlations in the table (Holm-adjusted p = 0.23).
+- Rating is related to sentiment in every borough (all adjusted p < 0.01), most in Staten Island (0.36) and least in Queens (0.19).
 - The pattern is similar across boroughs. Manhattan and the Bronx have more Mixed reviews; Staten Island has the most Positive.
 
 #### How Certain Are the Borough Differences?
 
-Adding 95% confidence intervals (bootstrap for the correlations) and tests to the table above:
+Adding 95% confidence intervals (bootstrap for the correlations) and tests to the table above (code: `src/borough_differences.py`; full results in `outputs/borough_correlations.csv`):
 
 - Manhattan (14.0%) and the Bronx (13.8%) have more reviews that are not Positive than Brooklyn (8.4%), Queens (9.2%), and Staten Island (6.0%). This difference is clear (p < 0.001).
-- The rating correlations overlap across boroughs; a test of whether they differ gives p = 0.14. The same test for price gives p = 0.07.
-- Staten Island's price correlation (−0.26) has a wide interval (−0.46 to −0.04). After adjusting for the 10 correlations in the table, p = 0.06, so this is weak evidence.
+- The rating correlations overlap across boroughs; a test of whether they differ gives p = 0.26. The same test for price gives p = 0.18.
+- Staten Island's price correlation (−0.21) has a wide interval (−0.41 to 0.00), so this is weak evidence.
 
 ## Summary of Findings
 
@@ -147,7 +147,7 @@ Adding 95% confidence intervals (bootstrap for the correlations) and tests to th
 
 **RQ2: How does review sentiment relate to price and rating?** Reviews tend to be more positive for listings with higher ratings (ρ = 0.25, p < 0.001), while price per person shows no significant correlation with sentiment (ρ = 0.02, p = 0.33).
 
-**Across boroughs:** Sentiment is positively associated with listing ratings in every borough (ρ = 0.17 to 0.36). We found no significant evidence that the relationships between sentiment, price, and rating differ across boroughs. Staten Island shows a possible negative relationship between price and sentiment, but this is not statistically significant after adjusting for multiple comparisons.
+**Across boroughs:** Sentiment is positively associated with listing ratings in every borough (ρ = 0.19 to 0.36). We found no significant evidence that the relationships between sentiment, price, and rating differ across boroughs. Staten Island shows a possible negative relationship between price and sentiment, but this is not statistically significant after adjusting for multiple comparisons.
 
 Overall, what guests talk about varies across boroughs, while review sentiment is more closely associated with listing ratings than with price per person.
 

@@ -1,0 +1,6 @@
+borough,Positive,Mixed,Negative,Unclear
+Manhattan,0.86,0.104,0.022,0.014
+Brooklyn,0.916,0.048,0.024,0.012
+Queens,0.908,0.062,0.022,0.008
+Bronx,0.862,0.092,0.038,0.008
+Staten Island,0.94,0.032,0.024,0.004
