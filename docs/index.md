@@ -18,9 +18,29 @@ Justin Kaye, Stephen Wu, David He, Deanne Balsbaugh, Minkyung (Anne) Kim
 
 ## Data
 
-- Inside Airbnb, New York City
-- Listings: Dec 2025, Mar 2026, Jun 2026, Sep 2026
-- Reviews: Oct 2025 to Sep 2026
+### Provenance
+
+Our data come from [Inside Airbnb](https://insideairbnb.com/get-the-data/), an independent project that scrapes publicly visible Airbnb listing pages and publishes quarterly snapshots for each city. For New York City, we used three listings snapshots (scraped March 16–17, June 14–23, and September 14–15, 2026) and the reviews file released with the September 2026 snapshot. We also downloaded the December 2025 snapshot but excluded it because it has no price data.
+
+### Coverage
+
+The data cover all five boroughs. After preprocessing, the listings data contain 17,774 listings: Manhattan 7,222, Brooklyn 6,382, Queens 3,187, Bronx 709, and Staten Island 274. We restricted reviews to those written between October 1, 2025 and September 14, 2026. Our analytic sample contains 2,500 of these reviews (500 per borough) from 1,387 listings. A separate validation sample of 250 reviews (50 per borough) was drawn independently for manual labeling; 79 reviews appear in both samples.
+
+### Access
+
+Inside Airbnb data are free to download and released under a Creative Commons Attribution 4.0 license. Only recent snapshots are posted on the download page; older snapshots are available from Inside Airbnb on request. The raw files are not stored in our repository. The processed listings files and the classified review sample are included, and the repository README lists the exact files and names needed to rebuild them.
+
+### Unit of Analysis
+
+The primary unit of analysis is the **review**. Each review is classified by topic and sentiment, and RQ1 (topic prevalence) and the citywide RQ2 analyses (deciles and logistic regression) are computed over reviews, with each review carrying its listing's price and rating. For the borough comparison of correlations, reviews are aggregated to the **listing** level: each listing's net sentiment is the mean of its review scores. Boroughs are the comparison groups throughout.
+
+### Data Preprocessing
+
+1. **Listings.** We combined the three listings snapshots and kept listings that had a verified host, a non-missing nightly price, availability on the platform, recent activity (nonzero estimated occupancy or availability over the next year), and at least one review. Each listing was reduced to one row using its most recent snapshot, with its nightly price averaged across snapshots.
+2. **Price per person.** We divided the averaged nightly price by the number of guests the listing accommodates, so that larger units are not treated as more expensive simply because they hold more people.
+3. **Reviews.** We kept reviews in the date window above, dropped reviews with missing or empty text, removed duplicate review IDs, and kept only reviews of listings that passed the listing criteria.
+4. **Sampling.** We drew a stratified random sample of 500 reviews per borough (random seed 42).
+5. **Classification output.** Gemini's responses were constrained to the allowed topic and sentiment labels and checked in code before being saved. For net sentiment, reviews are scored +1 (Positive), 0 (Mixed), or −1 (Negative); Unclear reviews are excluded.
 
 ## Ethical Considerations
 Privacy and bias were the main ethical considerations in our project. We used publicly available data from Inside Airbnb and relied on listing and review IDs to identify records. Our findings are presented at an aggregate level, focusing on general patterns across boroughs rather than individual hosts, guests, or listings.
