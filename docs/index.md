@@ -199,33 +199,31 @@ The processed listings files and classified review sample are included in the re
 
 ## Environment
 
-The analysis runs on Python 3.11 or later (we used Python 3.13). It needs the packages below, which are listed in `requirements.txt` in the repository:
+The analysis runs on Python 3.11 or later and was tested on Python 3.11 and 3.13. Package versions are pinned in `requirements.txt`, and the full dependency tree is locked in `uv.lock`:
 
 ```text
 # Data and analysis
-numpy
-pandas
-scipy
-statsmodels
-scikit-learn
+numpy==2.4.6
+pandas==3.1.2
+scipy==1.17.1
+statsmodels==0.15.0
 
 # Figures
-matplotlib
-seaborn
-plotnine
-geopandas
-geodatasets
+matplotlib==3.11.2
+plotnine==0.15.9
+geopandas==1.2.1
+geodatasets==2026.11.0
 
 # LLM classification (src/ai_classification.py)
-google-genai
-python-dotenv
+google-genai==3.9.0
+python-dotenv==1.2.4
 
 # Notebooks
-jupyter
-ipykernel
+jupyter==1.1.1
+ipykernel==7.4.0
 ```
 
-To set up this environment, run the following from the repository root:
+To set up the environment with pip, run the following from the repository root:
 
 ```bash
 python -m venv .venv
@@ -233,8 +231,12 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+Or, with [uv](https://docs.astral.sh/uv/), run `uv sync` to install the exact locked versions.
+
+The borough map in `src/topic_sentiment_analysis.ipynb` downloads New York City borough boundaries through `geodatasets` the first time it runs, so that step needs an internet connection.
+
 ## References
 
 - Inside Airbnb. (2026). *New York City Airbnb listings and reviews, March–September 2026* [Data set]. <https://insideairbnb.com/get-the-data/>. Licensed under CC BY 4.0.
 - Google. (2026). Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) [Large language model]. Used to classify review topics and sentiment.
-- Python libraries: pandas, NumPy, SciPy, plotnine, GeoPandas, geodatasets, seaborn, matplotlib, google-genai, python-dotenv.
+- Python libraries: pandas, NumPy, SciPy, statsmodels, plotnine, GeoPandas, geodatasets, matplotlib, google-genai, python-dotenv.
