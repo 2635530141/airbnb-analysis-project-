@@ -44,8 +44,8 @@ Scripts are executed from the repository root; notebooks are executed from `src/
 
 | Step | Command | Purpose | Output |
 |---|---|---|---|
-| 1 | `python src/merge_listings.py` | Combine listing snapshots and apply inclusion criteria | `data/processed/listings_combined_cleaned_2.csv` |
-| 2 | `src/merging_data.ipynb` | Prepare listing-level covariates, including guest capacity | `data/processed/listings_combined_cleaned.csv` |
+| 1 | `src/merging_data.ipynb` | Data cleaning, identifying variables to be used, exclusion criterion, prepare listing-level covariates, including guest capacity | `data/processed/listings_combined_cleaned.csv` |
+| 2 | `python src/merge_listings.py` | Combine listing snapshots and apply inclusion/ exclusion criteria identified earlier | `data/processed/listings_combined_cleaned_2.csv` |
 | 3 | `python src/sample_validation_reviews.py` | Draw a stratified validation sample (50 per borough) for manual annotation | `outputs/validation_250_reviews.csv` |
 | 4 | `python src/validation.py`; `python src/validation_compare.py` | Compare human and model labels across prompt versions | `outputs/disagreements.csv` and validation accuracy summaries |
 | 5 | `python src/ai_classification.py` | Draw the analytic sample (500 per borough) and classify it with the final prompt | `outputs/sample_2500_reviews.csv`, `outputs/sample_2500_ai.csv`, `outputs/sample_2500_classified.csv` |
