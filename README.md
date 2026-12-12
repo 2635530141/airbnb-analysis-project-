@@ -24,7 +24,7 @@ The analysis uses publicly available data from [Inside Airbnb](https://insideair
 | `listings.csv.gz`, September 2026 | `data/raw/listings_sep.csv` |
 | `reviews.csv.gz`, September 2026 | `data/raw/reviews.csv` |
 
-Processed listings files and the classified review sample are committed, so the downstream analyses (steps 6–7) can be reproduced without the raw data or API access.
+Processed listings files and the classified review sample are committed, so the downstream analyses (steps 6–8) can be reproduced without the raw data or API access.
 
 ## Environment
 
@@ -44,15 +44,26 @@ Scripts are executed from the repository root; notebooks are executed from `src/
 
 | Step | Command | Purpose | Output |
 |---|---|---|---|
-| 1 | `python src/merge_listings.py` | Combine listing snapshots, apply inclusion criteria | `data/processed/listings_combined_cleaned_2.csv` |
-| 2 | `src/merging_data.ipynb` | Build listing-level covariates, including guest capacity | `data/processed/listings_combined_cleaned.csv` |
+| 1 | `python src/merge_listings.py` | Combine listing snapshots and apply inclusion criteria | `data/processed/listings_combined_cleaned_2.csv` |
+| 2 | `src/merging_data.ipynb` | Prepare listing-level covariates, including guest capacity | `data/processed/listings_combined_cleaned.csv` |
 | 3 | `python src/sample_validation_reviews.py` | Draw a stratified validation sample (50 per borough) for manual annotation | `outputs/validation_250_reviews.csv` |
-| 4 | `python src/validation.py`; `python src/validation_compare.py` | Compare human and model labels across prompt versions | `outputs/disagreements.csv` |
+| 4 | `python src/validation.py`; `python src/validation_compare.py` | Compare human and model labels across prompt versions | `outputs/disagreements.csv` and validation accuracy summaries |
 | 5 | `python src/ai_classification.py` | Draw the analytic sample (500 per borough) and classify it with the final prompt | `outputs/sample_2500_classified.csv` |
-| 6 | `src/analysis_2.ipynb` | Topic prevalence and sentiment–price–rating analyses | `outputs/figures/` |
+| 6 | `src/overall_sentiment_distribution.ipynb` | Generate the overall sentiment distribution chart | `outputs/figures/overall_sentiment_distribution.png` |
+| 7 | `src/topic_sentiment_analysis.ipynb` | Analyze topic prevalence and relationships between sentiment, price, and rating | `outputs/figures/` |
+| 8 | `python src/borough_differences.py` | Calculate borough-level correlations, bootstrap intervals, multiplicity adjustments, and heterogeneity tests | `outputs/borough_correlations.csv`, `outputs/borough_sentiment_shares.csv` |
 
-`src/analysis.ipynb` is the original version of the step 6 analysis; `src/analysis_2.ipynb` revises it and produces the figures reported on the website.
-| 7 | `python src/borough_differences.py` | Borough-level correlations, bootstrap intervals, multiplicity adjustment, heterogeneity tests | `outputs/borough_correlations.csv`, `outputs/borough_sentiment_shares.csv` |
+`src/topic_sentiment_analysis_original.ipynb` contains the original version of the analysis and is retained for reference. `src/topic_sentiment_analysis.ipynb` contains the revised analysis and visualizations.
+
+### Reproducing the downstream analyses
+
+To reproduce steps 6–8 using the committed processed data and classified reviews, install the required dependencies and run the analysis notebooks and script in the order listed above. No Gemini API key is required for these steps.
+
+### Validation data
+
+The manually annotated validation sample and model labels from earlier prompt versions are already included in `outputs/`. Step 4 can be run directly using these files.
+
+Do not rerun step 3 unless reconstructing the validation sample from scratch, as it overwrites the existing manually annotated validation file.
 
 ## Reproducibility notes
 
@@ -68,6 +79,7 @@ data/processed/        Cleaned listing-level data
 src/                   Analysis scripts and notebooks
 notebooks/exploration/ Preliminary data-cleaning notebooks, retained for reference
 outputs/               Classified reviews, validation files, and result tables
-outputs/figures/       Figures reported on the website
+outputs/figures/       Generated analysis figures
 docs/                  Project website (GitHub Pages)
+docs/img/              Figures displayed on the project website
 ```
