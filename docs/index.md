@@ -179,14 +179,51 @@ Raw data is not stored in the repository. To rerun the analysis:
 
    **Note:** Do not rerun `src/sample_validation_reviews.py` unless reconstructing the validation sample from scratch, as it overwrites the existing manually annotated validation file.
 
-5. Add a Gemini API key to a `.env` file (`GEMINI_API_KEY=...`) and run `python src/ai_classification.py` to sample and classify the 2,500 reviews (`outputs/sample_2500_classified.csv`). The sample uses a fixed random seed (42).
+5. Add a Gemini API key to a `.env` file (`GEMINI_API_KEY=...`) and run `python src/ai_classification.py` to sample and classify the 2,500 reviews (`outputs/sample_2500_classified.csv`). The sample uses a fixed random seed (42). The drawn sample (`outputs/sample_2500_reviews.csv`) and Gemini's labels for it (`outputs/sample_2500_ai.csv`) are included in the repository, so the script reuses them and makes no new Gemini calls. To classify again from scratch, delete `outputs/sample_2500_ai.csv` first; Gemini's labels may vary between runs.
 6. Run `src/overall_sentiment_distribution.ipynb` to generate the overall sentiment distribution chart (`outputs/figures/overall_sentiment_distribution.png`).
 7. Run `src/topic_sentiment_analysis.ipynb` for the topic and sentiment figures (`outputs/figures/`).
 8. Run `python src/borough_differences.py` for the borough comparison (`outputs/borough_correlations.csv` and `outputs/borough_sentiment_shares.csv`).
+9. Run `python src/analysis.py` for the citywide topic chart and the price-and-rating model chart (`docs/img/topic_share_citywide.png` and `docs/img/rating_price_model_by_borough.png`).
 
 Run the scripts from the repository root and the notebooks from `src/`.
 
-The processed listings files and classified review sample are included in the repository, so steps 6–8 can be reproduced without downloading the raw data or making additional Gemini API calls. See the repository README for environment setup and detailed execution instructions.
+The processed listings files and classified review sample are included in the repository, so steps 6–9 can be reproduced without downloading the raw data or making additional Gemini API calls. See the Environment section below for setup and the repository README for detailed execution instructions.
+
+## Environment
+
+The analysis runs on Python 3.11 or later (we used Python 3.13). It needs the packages below, which are listed in `requirements.txt` in the repository:
+
+```text
+# Data and analysis
+numpy
+pandas
+scipy
+statsmodels
+scikit-learn
+
+# Figures
+matplotlib
+seaborn
+plotnine
+geopandas
+geodatasets
+
+# LLM classification (src/ai_classification.py)
+google-genai
+python-dotenv
+
+# Notebooks
+jupyter
+ipykernel
+```
+
+To set up this environment, run the following from the repository root:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
 ## References
 
