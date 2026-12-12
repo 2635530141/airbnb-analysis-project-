@@ -197,6 +197,11 @@ Furthermore, the predominance of positive reviews and the concentration of high 
 - Review topics and sentiments were classified using an LLM. Although we validated the classifications against 250 hand-labeled reviews, some classification errors may remain.
 - Equal sampling across boroughs allows for balanced comparisons but does not reflect the actual distribution of reviews across NYC.
 
+## Future Research
+
+Future research could include additional variables available in the Inside Airbnb dataset, such as superhost status, property type, and amenities. These variables could help us understand whether differences in review topics across boroughs are related to geographic context or differences in host and listing characteristics. Value-for-money ratings could also be examined alongside listing prices to better understand how perceived value relates to review sentiment.
+
+Applying the same methods to other cities or time periods could help us understand whether the patterns we found are specific to New York City or reflect broader patterns of consumer behavior on digital platforms like Airbnb.
 
 ## AI Use
 Gemini was used for topic and sentiment classification, as described in the Methods section.
