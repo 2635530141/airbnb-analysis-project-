@@ -43,11 +43,12 @@ The primary unit of analysis is the **review**. Each review is classified by top
 5. **Classification output.** Gemini's responses were constrained to the allowed topic and sentiment labels and checked in code before being saved. For net sentiment, reviews are scored +1 (Positive), 0 (Mixed), or −1 (Negative); Unclear reviews are excluded.
 
 ## Ethical Considerations
-Privacy and bias were the main ethical considerations in our project. We used publicly available data from Inside Airbnb and relied on listing and review IDs to identify records. Our findings are presented at an aggregate level, focusing on general patterns across boroughs rather than individual hosts, guests, or listings.
 
-Our sampling approach may also introduce bias. We sampled an equal number of reviews from each borough to allow for balanced comparisons, but this does not reflect the actual distribution of Airbnb reviews across New York City. Additionally, guests who choose to leave reviews may differ from those who do not.
+Privacy and bias are two main ethical considerations in our project. Although the Airbnb data used in this study is publicly available through Inside Airbnb, review text may contain potentially identifiable information, such as host names or specific property locations. Our analysis focuses on aggregate patterns across boroughs rather than evaluating individual hosts, guests, or listings.
 
-The use of an LLM to classify reviews is another potential source of bias, as the model may interpret reviews differently from human readers. To improve classification accuracy, multiple team members manually labeled reviews, compared the results with the LLM classifications, and refined the prompt. However, some classification errors and potential biases may still remain.
+Sampling bias is another consideration. We sampled an equal number of reviews from each borough to facilitate balanced comparisons, but this does not reflect the actual distribution of Airbnb reviews or the number of Airbnb listings across New York City. Hence, boroughs with a higher number of reviews may be underrepresented relative to their share of the review population. The sample size was chosen to ensure the feasibility of LLM-based classification, as running the analysis on all available reviews would require considerable processing time and API costs. Moreover, guests who choose to leave reviews may differ from those who do not, potentially introducing selection bias.
+
+The use of an LLM for topic and sentiment classification may also introduce biases in interpreting language, cultural expressions, and ambiguous reviews. We conducted manual validation and prompt refinement to improve classification accuracy, although potential biases and classification errors remain.
 
 ## Methods
 
@@ -177,6 +178,14 @@ Adding 95% confidence intervals (bootstrap for the correlations) and tests to th
 **Across boroughs:** Sentiment is positively associated with listing ratings in every borough (ρ = 0.19 to 0.36). We found no significant evidence that the relationships between sentiment, price, and rating differ across boroughs. Staten Island shows a possible negative relationship between price and sentiment, but this is not statistically significant after adjusting for multiple comparisons.
 
 Overall, what guests talk about varies across boroughs, while review sentiment is more closely associated with listing ratings than with price per person.
+
+## Social Science Implications
+
+Our findings highlight the importance of geographic context in understanding urban tourism and consumer experiences on digital platforms like Airbnb. The greater emphasis on location in Manhattan and the more frequent discussion of hosts in other boroughs may reflect differences in tourist preferences, motivations, and expectations across different urban environments.
+
+The stronger association between review sentiment and listing ratings, compared with price per person, also suggests that price alone may not adequately capture guest satisfaction. Consumer reviews may depend on perceived value, expectations, and other aspects of the stay, although these factors were not directly measured in our study.
+
+Furthermore, the predominance of positive reviews and the concentration of high listing ratings highlight the limitations of relying solely on numerical ratings to understand consumer experiences. Review text provides additional information about what guests discuss and how their reported experiences vary across geographic contexts. Combining quantitative listing characteristics with textual analysis can therefore contribute to a more nuanced understanding of consumer behavior and online reputation systems.
 
 ## Limitations
 
