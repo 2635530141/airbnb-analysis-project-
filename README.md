@@ -24,7 +24,7 @@ The analysis uses publicly available data from [Inside Airbnb](https://insideair
 | `listings.csv.gz`, September 2026 | `data/raw/listings_sep.csv` |
 | `reviews.csv.gz`, September 2026 | `data/raw/reviews.csv` |
 
-Processed listings files and the classified review sample are committed, so the downstream analyses (steps 6–8) can be reproduced without the raw data or API access.
+Processed listings files and the classified review sample are committed, so the downstream analyses (steps 6–9) can be reproduced without the raw data or API access.
 
 ## Environment
 
@@ -52,12 +52,13 @@ Scripts are executed from the repository root; notebooks are executed from `src/
 | 6 | `src/overall_sentiment_distribution.ipynb` | Generate the overall sentiment distribution chart | `outputs/figures/overall_sentiment_distribution.png` |
 | 7 | `src/topic_sentiment_analysis.ipynb` | Analyze topic prevalence and relationships between sentiment, price, and rating | `outputs/figures/` |
 | 8 | `python src/borough_differences.py` | Calculate borough-level correlations, bootstrap intervals, multiplicity adjustments, and heterogeneity tests | `outputs/borough_correlations.csv`, `outputs/borough_sentiment_shares.csv` |
+| 9 | `python src/analysis.py` | Generate the citywide topic share chart and the review-level model of sentiment on rating and price by borough | `docs/img/topic_share_citywide.png`, `docs/img/rating_price_model_by_borough.png` |
 
 `src/topic_sentiment_analysis_original.ipynb` contains the original version of the analysis and is retained for reference. `src/topic_sentiment_analysis.ipynb` contains the revised analysis and visualizations.
 
 ### Reproducing the downstream analyses
 
-To reproduce steps 6–8 using the committed processed data and classified reviews, install the required dependencies and run the analysis notebooks and script in the order listed above. No Gemini API key is required for these steps.
+To reproduce steps 6–9 using the committed processed data and classified reviews, install the required dependencies and run the analysis notebooks and scripts in the order listed above. No Gemini API key is required for these steps.
 
 ### Validation data
 
