@@ -28,7 +28,9 @@ Processed listings files and the classified review sample are committed, so the 
 
 ## Environment
 
-Python 3.11 or later. Dependencies are listed in `requirements.txt`.
+Python 3.11 or later (tested on 3.11 and 3.13). Package versions are pinned in `requirements.txt`; the full dependency tree is locked in `uv.lock` (from `pyproject.toml`).
+
+With pip:
 
 ```bash
 python -m venv .venv
@@ -36,7 +38,13 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-LLM classification (step 5) requires a Gemini API key, read from a `.env` file in the repository root (`GEMINI_API_KEY=...`). This file is excluded by `.gitignore` and must not be committed.
+Or with [uv](https://docs.astral.sh/uv/), which installs the exact locked versions:
+
+```bash
+uv sync
+```
+
+LLM classification (step 5) requires a Gemini API key, read from a `.env` file in the repository root (`GEMINI_API_KEY=...`). This file is excluded by `.gitignore` and must not be committed. The borough map in step 7 downloads New York City borough boundaries through `geodatasets` on first run, so it needs an internet connection.
 
 ## Pipeline
 
