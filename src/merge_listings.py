@@ -34,6 +34,6 @@ df = df.drop_duplicates("id", keep="last").copy()
 df["ave_price_quote_price_per_night"] = df["id"].map(avg_price)
 
 # Save data
-df.to_csv("data/processed/listings_combined_cleaned.csv", index=False)
+df.to_csv("data/processed/listings_combined_cleaned_2.csv", index=False)
 print(df.shape)
 

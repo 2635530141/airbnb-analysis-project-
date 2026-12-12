@@ -1,0 +1,987 @@
+/* ==========================================================================
+   Editorial research report, in blue and gold
+   One news serif for argument (title, headings, prose), one gothic for
+   apparatus (labels, tables, navigation, controls). Ivory paper, a blue cover
+   band, blue rules and headings. Gold is a mark only (section tabs, "you are
+   here", progress, hover highlights): it is never small text on paper.
+   Contents: fonts · tokens · base · page grid · navigation · article ·
+             plates · tables · code and other constructs · footer · viewer ·
+             progress and toast · motion · print
+   ========================================================================== */
+
+/* ---------- Fonts --------------------------------------------------------- */
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/newsreader-normal-var-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/newsreader-italic-var-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/public-sans-normal-var-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Symbols. Two gaps in the faces above, both filled from one Source Serif 4 subset:
+   1. Greek: neither has it, and the text uses ρ as a statistical symbol.
+   2. Operators: Newsreader draws + − = < at lowercase scale, so beside lining figures
+      "ρ = −0.26" reads as "ρ ₌ ₋0.26". The serif takes Source Serif's full-size ones.
+   Declared after the Latin faces, so these win for the code points both cover. The
+   weight/style descriptors must equal the Latin faces' exactly, or Chrome will not
+   merge them into one face. */
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/source-serif-4-normal-var-symbols.woff2") format("woff2");
+  unicode-range: U+002B, U+003C-003E, U+00B1, U+00D7, U+00F7, U+0370-03FF, U+2212, U+2248, U+2260, U+2264-2265;
+  size-adjust: 94%;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/source-serif-4-normal-var-symbols.woff2") format("woff2");
+  unicode-range: U+002B, U+003C-003E, U+00B1, U+00D7, U+00F7, U+0370-03FF, U+2212, U+2248, U+2260, U+2264-2265;
+  size-adjust: 94%;
+}
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/source-serif-4-normal-var-symbols.woff2") format("woff2");
+  unicode-range: U+0370-03FF, U+2248, U+2260, U+2264-2265;   /* Public Sans has its own + − = < */
+}
+/* Swap fallback for the sans, scaled to Public Sans's width (Times New Roman is
+   already within 1% of Newsreader's, so the serif needs no adjustment). */
+@font-face {
+  font-family: "Public Sans Fallback";
+  src: local("Helvetica Neue"), local("Arial");
+  size-adjust: 103.5%;
+}
+
+/* ---------- Tokens -------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --paper: #FAF7EF;
+  --sunk: #F1EDE1;
+  --plate: #FFFFFF;
+  --ink: #131A2A;      /* 16.2:1 on paper */
+  --ink-2: #47506A;    /* 7.5:1 */
+  --ink-3: #5E6781;    /* 5.3:1 on paper, 4.8:1 on sunk */
+  --rule: #DAD5C7;     /* hairlines (decorative) */
+  --blue: #002676;     /* 12.8:1 on paper: headings, rules, labels, links, the cover band */
+  --gold: #FDB515;     /* a mark on paper (1.7:1, never text there); text only on blue (7.7:1) */
+  --on-blue: #FBF7EC;  /* 12.8:1 on blue */
+  --tint: rgba(253, 181, 21, 0.18);          /* gold wash: current section, hovered row (text on it stays above 6.7:1) */
+  --tint-strong: rgba(253, 181, 21, 0.45);   /* selection, <mark> */
+  --scrim: rgba(0, 17, 53, 0.5);             /* behind the phone contents sheet */
+  --backdrop: rgba(0, 17, 53, 0.8);          /* behind the chart viewer */
+  --accent: var(--blue);
+  /* To re-colour the site change --blue and --gold. The four washes above then follow by
+     themselves where color-mix is supported (block below this one); elsewhere they keep these
+     values. Two copies of --blue live outside this file: the theme-color meta tag in
+     _layouts/default.html and assets/favicon.svg. */
+
+  --serif: "Newsreader", "Times New Roman", Times, serif;
+  --sans: "Public Sans", "Public Sans Fallback", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* spacing: 4px unit */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.25rem; --s6: 1.5rem;
+  --s7: 2rem; --s8: 2.5rem; --s9: 3.5rem; --s10: 4.5rem; --s11: 6rem;
+
+  /* type */
+  --fs-body: 1.1875rem;
+  --fs-title: clamp(2.625rem, 1.5rem + 4.4vw, 3.75rem);   /* 42 to 60px: three even lines on the measure */
+  --fs-h2: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --fs-h3: clamp(1.4375rem, 1.3rem + 0.5vw, 1.6875rem);
+  --fs-h4: 1.25rem;
+  --fs-lede: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+
+  /* grid */
+  --measure: 36rem;               /* 576px: a median of 68 characters of body text (measured) */
+  --wide: 62.5rem;                /* 1000px: plates, wide tables, display type */
+  --wide-max: var(--measure);     /* no breakout until it can be a real one (46em) */
+  --rail: 13.5rem;
+  --gutter: 1.25rem;
+  --bar: 3rem;                    /* height of the sticky contents bar */
+  --jump: calc(var(--bar) + var(--s5));   /* where a jumped-to heading lands */
+  --block-gap: var(--s7);         /* space around plates, tables, code, quotes */
+  --h2-gap: var(--s9);
+  --h3-gap: var(--s8);
+  --plate-pad: 0.75rem;
+  --band-pt: 2.5rem; --band-gap: 1.5rem; --band-pb: 2.25rem;   /* cover band: above the gold rule, rule to title, below the title */
+  --display-col: text;            /* title, section heads: "wide" once the rail exists */
+  --wide-justify: center;
+}
+/* Only inside @supports: a plain second declaration would win even where color-mix is unknown. */
+@supports (color: color-mix(in srgb, red, blue)) {
+  :root {
+    --tint: color-mix(in srgb, var(--gold) 18%, transparent);
+    --tint-strong: color-mix(in srgb, var(--gold) 45%, transparent);
+    --scrim: color-mix(in srgb, color-mix(in srgb, var(--blue) 45%, black) 50%, transparent);
+    --backdrop: color-mix(in srgb, color-mix(in srgb, var(--blue) 45%, black) 80%, transparent);
+  }
+}
+@media (min-width: 37.5em) {
+  :root { --gutter: 2.5rem; --plate-pad: 1rem; }
+}
+@media (min-width: 48em) {
+  :root { --fs-body: 1.25rem; --fs-h4: 1.3125rem; --block-gap: var(--s8); --h2-gap: var(--s10); --h3-gap: var(--s9); --plate-pad: 1.25rem;
+          --band-pt: 3.5rem; --band-gap: 2rem; --band-pb: 3rem; }
+}
+@media (min-width: 46em) {
+  :root { --wide-max: var(--wide); --gutter: clamp(2.5rem, 5vw, 4.5rem); }
+}
+/* Rail layout. Gutter and gap start tight (40 and 48px at 1180) and reach 72px at 1440, so
+   the plates lose as little width as possible when the rail arrives; the title is sized
+   to the content column (64 to 76px) so it keeps its two-line setting. */
+@media (min-width: 73.75em) {
+  :root {
+    --display-col: wide; --wide-justify: start; --jump: 3rem;
+    --gutter: clamp(2.5rem, 12.3vw - 6.575rem, 4.5rem);
+    --gap: clamp(3rem, 9.23vw - 3.8rem, 4.5rem);
+    --fs-title: clamp(4rem, 0.5rem + 4.75vw, 4.75rem);
+    --band-pt: 4.5rem; --band-gap: 2.25rem; --band-pb: 3.5rem;
+    /* height of the cover band, for the rail's spacer: site.js measures the real one; this assumes two title lines */
+    --band-h: calc(var(--band-pt) + 7px + var(--band-gap) + 2.04 * var(--fs-title) + var(--band-pb));
+  }
+}
+
+/* ---------- Base ---------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }   /* no empty gutter strip beside the viewer */
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  font-variant-numeric: lining-nums;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--tint-strong, rgba(253, 181, 21, 0.45)); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+.icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
+
+.skip-link {
+  position: fixed; top: var(--s2); left: var(--s2); z-index: 100;
+  padding: var(--s3) var(--s4);
+  background: var(--blue); color: var(--on-blue);
+  font: 600 0.875rem/1 var(--sans); text-decoration: none;
+  transform: translateY(-300%);
+}
+.skip-link:focus { transform: none; outline-color: var(--gold); }
+
+/* The Scotch rule that opens the rail: blue over gold. (The title carries its own, in gold.) */
+.rail::before {
+  content: "";
+  display: block;
+  height: 7px;
+  background: linear-gradient(var(--blue) 0 3px, transparent 3px 5px, var(--gold) 5px 7px);
+}
+
+/* ---------- Page grid ----------------------------------------------------- */
+
+/* Default (below 1180px): contents bar on top, one centred column. */
+.masthead { position: sticky; top: 0; z-index: 20; }
+.rail { display: none; }
+
+.article {
+  display: grid;
+  grid-template-columns:
+    [wide-start] minmax(0, 1fr)
+    [text-start] minmax(0, var(--measure)) [text-end]
+    minmax(0, 1fr) [wide-end];
+  max-width: calc(var(--wide-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 0 var(--gutter) var(--s11);   /* no top padding: the title's cover band starts at the top edge */
+  outline: none;
+}
+.article > :first-child:not(h1) { margin-top: var(--s9); }   /* a page without a title still starts with air */
+
+/* Space-above-only rhythm: the article is a grid, so margins never collapse. */
+.article :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, pre, blockquote, figure, table, hr) { margin: 0; }
+.article > * { grid-column: text; min-width: 0; }
+.article > * + * { margin-top: var(--s5); }
+.article, .article [id] { scroll-margin-top: var(--jump); }   /* the article too: "Skip to content" and "Back to top" land clear of the bar */
+
+/* 1180px and up: persistent rail, text flush left beside it, plates overhang right. */
+@media (min-width: 73.75em) {
+  .page {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    column-gap: var(--gap);
+    max-width: calc(var(--rail) + var(--gap) + var(--wide) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  /* The rail's column runs the full height of the page. A spacer as tall as the cover band
+     starts the rail below it; from there the rail sticks to the top of the window. */
+  .masthead { position: static; grid-row: 1 / span 2; z-index: auto; }
+  .masthead::before { content: ""; display: block; height: var(--band-h); }
+  .masthead:not(:has(+ .article > h1))::before { height: 0; }   /* no title, no band */
+  .tocbar { display: none; }
+  .rail {
+    display: block;
+    position: sticky; top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding-block: 3rem var(--s7);
+    background: var(--paper);   /* stays readable if it ever meets the band (no JavaScript and an unusual title) */
+  }
+  .article {
+    grid-template-columns: [wide-start text-start] minmax(0, var(--measure)) [text-end] minmax(0, 1fr) [wide-end];
+    max-width: var(--wide);
+    margin: 0;
+    padding: 0 0 var(--s11);
+  }
+}
+
+/* ---------- Navigation ---------------------------------------------------- */
+
+.tocbar:not(:has(li)), .rail:not(:has(li)) { display: none; }   /* a page without sections needs no list */
+.toc, .toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a {
+  display: block;
+  padding: 0.375rem 0 0.375rem 0.875rem;
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  font: 400 0.875rem/1.35 var(--sans);
+  text-decoration: none;
+  overflow-wrap: anywhere;        /* a long unbroken word wraps instead of widening the rail */
+}
+.toc ol a { padding-left: 1.75rem; font-size: 0.8125rem; }
+.toc a:hover { color: var(--blue); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+.toc a.is-open { color: var(--ink); }
+.toc a[aria-current] { color: var(--blue); border-left-color: var(--gold); background: var(--tint); }
+.toc a:focus-visible { outline-offset: -2px; }
+
+/* Rail */
+.rail-label {
+  margin: 0;
+  padding: var(--s4) 0 var(--s4);
+  color: var(--blue);
+  font: 700 0.6875rem/1 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.rail .toc { position: relative; border-left: 1px solid var(--rule); }
+.rail .toc a { position: relative; margin-left: -1px; }   /* positioned: sits above the sliding wash */
+/* "You are here": a gold bar with a gold wash that slides to the current entry. site.js sets
+   its position; without it the entry's own border and wash (above) do the same job. */
+.rail .toc::before {
+  content: "";
+  position: absolute; left: -1px; right: 0; top: 0;
+  height: var(--marker-h, 0);
+  transform: translateY(var(--marker-y, 0));
+  background: linear-gradient(to right, var(--gold) 0 3px, var(--tint) 3px);
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.28s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.2s;
+  pointer-events: none;
+}
+.rail .toc.has-marker::before { opacity: 1; }
+.rail .toc.has-marker a[aria-current] { border-left-color: transparent; background: none; }
+
+/* Contents bar */
+.tocbar { position: relative; background: var(--blue); color: var(--on-blue); border-bottom: 1px solid rgba(251, 247, 236, 0.16); }
+.tocbar > summary {
+  display: block;
+  padding-inline: var(--gutter);
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.tocbar > summary::-webkit-details-marker { display: none; }
+.tocbar > summary:focus-visible { outline-color: var(--gold); outline-offset: -3px; }
+.tocbar-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+  max-width: var(--measure);
+  min-height: var(--bar);
+  margin-inline: auto;
+  font: 600 0.875rem/1.2 var(--sans);
+}
+.tocbar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tocbar-chevron { color: var(--gold); transition: transform 0.15s; }
+.tocbar[open] .tocbar-chevron { transform: rotate(180deg); }
+/* Scrim: part of the summary, so tapping it closes the sheet without JavaScript. */
+.tocbar[open] > summary::after {
+  content: "";
+  position: fixed; inset: var(--bar) 0 0;
+  background: var(--scrim);
+  cursor: default;
+}
+.tocbar-panel {
+  position: absolute; top: 100%; left: 0; right: 0;
+  max-height: calc(100vh - var(--bar));
+  max-height: calc(100dvh - var(--bar));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s2) var(--gutter) var(--s6);
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 3px solid var(--gold);
+}
+.tocbar-panel .toc { max-width: var(--measure); margin-inline: auto; }
+.tocbar-panel .toc a {
+  position: relative;
+  padding: 0.8125rem 0;           /* rows of at least 44px */
+  border-left: 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9375rem;
+}
+.tocbar-panel .toc ol a { padding-left: var(--s5); font-size: 0.875rem; }
+.tocbar-panel .toc a[aria-current] {            /* the wash reaches into the gutters */
+  box-shadow: calc(-1 * var(--s3)) 0 0 var(--tint), var(--s3) 0 0 var(--tint);
+}
+.tocbar-panel .toc a[aria-current]::before {   /* "you are here" bar, hung in the gutter */
+  content: "";
+  position: absolute; left: calc(-1 * var(--s3)); top: 0; bottom: 0;
+  width: 3px;
+  background: var(--gold);
+}
+@media (min-width: 37.5em) {
+  .tocbar-panel .toc { columns: 2; column-gap: var(--s8); }
+  .tocbar-panel .toc > li { break-inside: avoid; }
+}
+
+/* ---------- Article: title and headings ----------------------------------- */
+
+.article h1, .article h2, .article h3, .article h4 { font-family: var(--serif); text-wrap: balance; }
+
+/* The title (the first h1) is the report's cover: a blue band that bleeds to both edges of the
+   window. border-image paints outside the box without adding scrollable overflow, so the h1
+   stays exactly where the Markdown put it. The band sits above the rail (z-index), so the two
+   can never be drawn through each other. */
+.article > h1:where(:first-of-type) {
+  position: relative; z-index: 1;
+  grid-column: var(--display-col);
+  margin-top: 0;
+  padding-block: var(--band-pt) var(--band-pb);
+  border-image: linear-gradient(var(--blue), var(--blue)) fill 0 / 0 / 0 100vmax;
+  color: var(--on-blue);
+  font-size: var(--fs-title);
+  font-weight: 440;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+}
+.article > h1:where(:first-of-type)::before {   /* gold Scotch rule (3px + 1px) above the title */
+  content: "";
+  display: block;
+  height: 7px;
+  margin-bottom: var(--band-gap);
+  background: linear-gradient(var(--gold) 0 3px, transparent 3px 6px, var(--gold) 6px 7px);
+}
+.article > h1:where(:first-of-type)::selection { background: var(--gold); color: var(--blue); }
+.article > * + h1:where(:first-of-type) { padding-top: var(--s7); }   /* something comes before the title: see below */
+
+/* Anything the authors put before the title (a logo, a note) joins the cover: the same blue
+   field, light text. Padding instead of margin, so no paper shows between the pieces. Needs
+   :has(); without it the piece simply sits on paper above the band. */
+.article > :has(~ h1:first-of-type) {
+  position: relative; z-index: 1;
+  grid-column: var(--display-col);
+  margin: 0;
+  padding-top: var(--s5);
+  border-image: linear-gradient(var(--blue), var(--blue)) fill 0 / 0 / 0 100vmax;
+  color: var(--on-blue);
+}
+.article > :first-child:has(~ h1:first-of-type) { padding-top: var(--band-pt); }
+.article > :has(~ h1:first-of-type) a { color: inherit; }
+.article > :has(~ h1:first-of-type) a:hover, .article > :has(~ h1:first-of-type) a:focus-visible { color: var(--blue); }
+/* An image there is a mark for the cover, not a chart: logo-sized, on a plain white tile. */
+.article > :has(~ h1:first-of-type) > img, .article > :has(~ h1:first-of-type) > a > img {
+  width: auto; max-height: var(--cover-img, 9rem);
+  padding: var(--s2);
+  border: 0;
+}
+/* A link inside the title: ivory like the title, blue once the gold hover highlight is behind it. */
+.article > h1:where(:first-of-type) a { color: inherit; }
+.article > h1:where(:first-of-type) a:hover, .article > h1:where(:first-of-type) a:focus-visible { color: var(--blue); }
+
+/* Section headings. An h1 that is not the title is set as a section, never as a second band. */
+.article h2, .article > h1:where(:not(:first-of-type)) {
+  grid-column: var(--display-col);
+  margin-top: var(--h2-gap);
+  position: relative;
+  padding-top: var(--s5);
+  border-top: 1px solid var(--blue);
+  color: var(--blue);
+  font-size: var(--fs-h2);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+}
+.article h2::before, .article > h1:where(:not(:first-of-type))::before {   /* a gold tab at the head of every section rule */
+  content: "";
+  position: absolute; left: 0; top: -1px;
+  width: 3rem; height: 4px;
+  background: var(--gold);
+}
+.article > h1:where(:first-of-type) + * { margin-top: var(--s8); }
+.article > h1:where(:first-of-type) + h2 { margin-top: var(--s8); }
+@media (min-width: 48em) { .article > h1:where(:first-of-type) + h2 { margin-top: 3rem; } }   /* level with the rail's rule */
+.article h2 + *, .article > h1:where(:not(:first-of-type)) + * { margin-top: var(--s6); }
+
+.article h3 {
+  margin-top: var(--h3-gap);
+  color: var(--blue);
+  font-size: var(--fs-h3);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.article h3 + * { margin-top: var(--s4); }
+
+.article h4 {
+  margin-top: var(--s8);
+  font-size: var(--fs-h4);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.article h4 + * { margin-top: var(--s3); }
+
+.article h5, .article h6 {
+  margin-top: var(--s7);
+  font: 700 0.8125rem/1.3 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.article h6 { color: var(--ink-2); }
+.article :is(h5, h6) + * { margin-top: var(--s2); }
+/* A heading directly under another heading sits close to it. */
+.article :is(h2, h3, h4, h5) + :is(h3, h4, h5, h6) { margin-top: var(--s5); }
+.article h2 + h3 { margin-top: var(--s7); }
+
+/* Heading permalinks (added by site.js), revealed on hover and keyboard focus. The
+   no-break space keeps the mark on the heading's last line. */
+.article .anchor {
+  margin-block: -0.4em;           /* a comfortable target without changing the line */
+  padding: 0.4em 0.3em 0.4em 0;
+  color: var(--ink-3);
+  font: normal 400 0.72em/1 var(--serif);
+  letter-spacing: 0;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.anchor::before { content: "\00a0\00a7"; }
+.article .anchor:hover { color: var(--accent); }
+.article :is(h2, h3, h4, h5, h6):hover > .anchor, .article .anchor:focus-visible { opacity: 1; }
+/* Touch has no hover, but a tap on a heading triggers the same rule: no permanent marks. */
+
+/* ---------- Article: prose ------------------------------------------------ */
+
+.article { overflow-wrap: break-word; }   /* long URLs wrap instead of widening the page */
+.article p, .article li { text-wrap: pretty; }
+.article strong, .article b { font-weight: 650; }
+
+/* Links: blue and underlined; on hover a gold highlighter sweeps in behind the words. */
+.article a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+  background: linear-gradient(var(--gold), var(--gold)) no-repeat 0 100% / 0 100%;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-size 0.22s ease-out;
+}
+.article a:hover, .article a:focus-visible { background-size: 100% 100%; text-decoration-color: transparent; }
+.article a:has(> img), .article a.anchor, .article a.footnote, .article a.reversefootnote { background: none; }
+
+/* Run-in labels: "What it shows." / "What we find." / "Sampling:" …
+   A bold opening run is set in the sans, in the accent, so the labels can be
+   skimmed down the page. site.js un-marks bold that only happens to be the first
+   element (text before it) with .mid. */
+.article :is(p, li) > strong:first-child {
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 0.76em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.article :is(p, li) > strong.mid:first-child {
+  color: inherit; font-family: inherit; font-size: inherit; font-weight: 650; letter-spacing: inherit;
+}
+
+/* Lists */
+.article :is(ul, ol) { padding-left: 1.4em; }
+.article li + li { margin-top: var(--s3); }
+.article li > :is(ul, ol) { margin-top: var(--s2); }
+.article li > :is(ul, ol) > li + li { margin-top: var(--s2); }
+.article li > p + p { margin-top: var(--s3); }
+.article li::marker { color: var(--blue); }
+.article ol > li::marker {
+  font-family: var(--sans); font-size: 0.76em; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.article ul ul { list-style-type: circle; }
+/* An introducing paragraph and its list or table belong together. */
+.article p + :is(ul, ol), .article p.label-only + * { margin-top: var(--s3); }
+
+/* The research questions: large serif statements between hairlines.
+   Applies to the list under #research-questions and, via site.js, to any short
+   top-level ordered list whose items are all questions. Without either it is an
+   ordinary ordered list. */
+.article :is(#research-questions + ol, ol.questions) {
+  grid-column: var(--display-col);
+  padding: 0;
+  list-style: none;
+  counter-reset: question;
+}
+.article :is(#research-questions + ol, ol.questions) > li {
+  position: relative;
+  margin: 0;
+  /* numeral column on the left; on the wide column the text stops at a readable 50rem */
+  padding: var(--s5) calc(100% - min(100%, 50rem)) var(--s5) clamp(2rem, 1.25rem + 3vw, 3.75rem);
+  border-top: 1px solid var(--rule);
+  font-size: var(--fs-lede);
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  counter-increment: question;
+}
+.article :is(#research-questions + ol, ol.questions) > li:first-child { padding-top: 0; border-top: 0; }
+.article :is(#research-questions + ol, ol.questions) > li:last-child { padding-bottom: 0; }
+.article :is(#research-questions + ol, ol.questions) > li::before {
+  content: counter(question);
+  position: absolute; left: 0;
+  color: var(--accent);
+  font-style: italic;
+}
+
+/* ---------- Plates (charts) ----------------------------------------------- */
+
+.article img { max-width: 100%; height: auto; }
+.article p > img, .article p > a > img, .plate-btn > img {
+  display: block;
+  padding: var(--plate-pad);
+  background: var(--plate);
+  border: 1px solid var(--rule);
+}
+.article p > a:has(> img:only-child) { display: block; width: fit-content; max-width: 100%; }
+.article p > a:hover > img { border-color: var(--blue); }
+
+/* A paragraph that holds only a chart breaks out of the text column.
+   (.has-text is set by site.js when the paragraph also contains words; :where keeps
+   the specificity low so headings after a plate keep their own, larger space.) */
+.article > :where(p:has(> img:only-child, > a:only-child > img:only-child, > .plate-btn):not(.has-text)) {
+  grid-column: wide;
+  margin-top: var(--block-gap);
+}
+.article > :where(p:has(> img:only-child, > a:only-child > img:only-child, > .plate-btn):not(.has-text)) + * {
+  margin-top: var(--block-gap);
+}
+/* The "Enlarge chart" line already takes part of the space below a plate. */
+.article > :where(p:has(> .plate-btn)) + * { margin-top: var(--s6); }
+.article p.has-text > img { margin-block: var(--s4); }
+
+/* With JavaScript the plate becomes a button that opens the viewer. */
+.plate-btn {
+  display: block; width: fit-content; max-width: 100%;   /* hugs the chart, so the hint ends at its edge */
+  margin: 0; padding: 0;
+  background: none; border: 0; border-radius: 0;
+  color: inherit; font: inherit; text-align: left;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.plate-btn > img { transition: border-color 0.12s; }
+.plate-btn:hover > img { border-color: var(--blue); }
+.plate-btn:focus-visible { outline: none; }
+.plate-btn:focus-visible > img { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plate-hint {
+  display: flex; align-items: center; justify-content: flex-end; gap: var(--s2);
+  margin-top: var(--s2);
+  color: var(--ink-3);
+  font: 600 0.6875rem/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.plate-btn:hover .plate-hint, .plate-btn:focus-visible .plate-hint { color: var(--accent); }
+
+/* Phones: enlargeable charts run edge to edge; they need every pixel. */
+@media (max-width: 37.49em) {
+  .article > :where(p:has(> .plate-btn)) { margin-inline: calc(-1 * var(--gutter)); }
+  .article > p > .plate-btn { width: 100%; }
+  .article > p > .plate-btn > img { width: 100%; border-inline: 0; padding-inline: var(--s2); }
+  .article > p > .plate-btn > .plate-hint { padding-right: var(--gutter); }
+}
+
+/* ---------- Tables -------------------------------------------------------- */
+
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  /* edge shadow while more of the table lies to the right (CSS only) */
+  background:
+    linear-gradient(to left, var(--paper), var(--paper)) right / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, rgba(0, 20, 64, 0.16), rgba(0, 20, 64, 0)) right / 0.75rem 100% no-repeat scroll;
+}
+.article > :where(.table-wrap) { margin-top: var(--block-gap); }
+.article > :where(.table-wrap) + * { margin-top: var(--block-gap); }
+.article > p.label-only + .table-wrap { margin-top: var(--s3); }
+/* A table that does not fit the text column takes the wide column (set by site.js). */
+.article > .table-wrap.is-wide {
+  grid-column: wide;
+  justify-self: var(--wide-justify);
+  width: max-content;
+  min-width: min(100%, var(--measure));
+  max-width: 100%;
+}
+
+.article table {
+  border: 0;                      /* a pasted <table border="1"> gets no browser bevel */
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 2px solid var(--blue);
+  border-bottom: 1px solid var(--blue);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* Many columns: keep them readable and let the wrapper scroll instead of crushing them. */
+.article table:has(tr > :nth-child(5)) { min-width: 28rem; }
+.article table:has(tr > :nth-child(7)) { min-width: 34rem; }    /* under the measure: still sits in the text column */
+.article table:has(tr > :nth-child(10)) { min-width: 52rem; }
+.article table:has(tr > :nth-child(10)) :is(th, td) { padding-inline: 0.5rem; }
+.article :is(th, td) {
+  border: 0;
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.article thead th {
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--blue);
+  color: var(--blue);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  vertical-align: bottom;
+}
+.article tbody tr:last-child > * { border-bottom: 0; }
+.article :is(th, td):first-child {
+  position: sticky; left: 0; z-index: 1;   /* stays put, above the cells that scroll beneath it */
+  padding-left: 0;
+  background: var(--paper);
+}
+/* Row labels: semibold, and "Staten Island" stays on one line. Not for a first column of numbers. */
+.article td:first-child:not(.num) { min-width: 7.25em; font-weight: 600; }
+/* A column of sentences (marked by site.js) keeps a readable width instead of wrapping at every word. */
+.article .long { min-width: 14em; }
+.article :is(th, td):last-child { padding-right: 0; }
+.article :is(th, td).num { text-align: right; }
+.table-wrap.is-scrolling :is(th, td):first-child { box-shadow: 1px 0 0 var(--rule); }
+.table-wrap.is-scrolling thead th[aria-sort]:first-child { box-shadow: 1px 0 0 var(--rule), inset 0 -3px 0 var(--gold); }
+.table-wrap.is-scrolling :is(th, td):last-child { padding-right: 0.75rem; }
+/* Reading across: the row under the pointer takes a gold wash (an image, so the sticky
+   first column keeps its opaque paper colour underneath). */
+.article tbody tr:hover > * { background-image: linear-gradient(var(--tint), var(--tint)); }
+
+/* Sorting (buttons added by site.js to simple tables with three or more rows). The arrow keeps
+   its space when hidden, so nothing shifts; numeric columns put it on the left of the label so
+   the label still ends on the column's right edge. */
+.sort-btn {
+  display: inline-flex; align-items: flex-end; gap: 0.3em;
+  margin: 0; padding: 0;
+  background: none; border: 0; border-radius: 0;
+  color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+th.num > .sort-btn, th[style*="right"] > .sort-btn { flex-direction: row-reverse; }
+.sort-ind { flex: none; width: 0.6em; opacity: 0; font-weight: 400; line-height: inherit; transition: opacity 0.12s; }
+.sort-ind::before { content: "\2191"; }
+th[aria-sort="descending"] .sort-ind::before { content: "\2193"; }
+.article table:hover .sort-ind, .sort-btn:focus-visible .sort-ind { opacity: 0.6; }   /* 4.0:1 on paper */
+.article th[aria-sort] .sort-ind { opacity: 1; }
+.article thead th[aria-sort] { box-shadow: inset 0 -3px 0 var(--gold); }
+@media (hover: none) { .sort-ind { opacity: 0.6; } .sort-btn { min-height: 2.25rem; } }
+/* Focus ring on the header cell, inside the scroller, so it is not clipped at the table's edges. */
+@supports selector(:has(a)) {
+  .article thead th:has(> .sort-btn:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .sort-btn:focus-visible { outline: none; }
+}
+
+/* Phones: tighter cells, so more columns are in view before the table has to scroll. */
+@media (max-width: 37.49em) {
+  .article :is(th, td) { padding-inline: 0.5rem; }
+}
+
+/* ---------- Code, quotes, rules, notes ------------------------------------ */
+
+.article code, .article kbd, .article samp { font-family: var(--mono); font-size: 0.8em; }
+.article :not(pre) > code { padding: 0.1em 0.3em; background: var(--sunk); border-radius: 2px; overflow-wrap: anywhere; }
+.article > h1:where(:first-of-type) code { background: rgba(251, 247, 236, 0.14); }   /* on the blue band: a light wash, not the paper chip */
+.article pre {
+  overflow-x: auto;
+  padding: var(--s4) var(--s5);
+  background: var(--sunk);
+  border: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 4;
+}
+.article pre code { padding: 0; background: none; font-size: inherit; }
+.article > :where(pre, .highlighter-rouge) { margin-top: var(--s6); }
+.article > :where(pre, .highlighter-rouge) + * { margin-top: var(--s6); }
+/* Rouge tokens, within the palette: comments recede, strings take the accent. */
+.highlight :is(.c, .c1, .cm, .cs, .ch) { color: var(--ink-3); font-style: italic; }
+.highlight :is(.s, .s1, .s2, .sb, .sd, .se, .sh, .si, .sx, .sr, .ss) { color: var(--accent); }
+.highlight :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow) { font-weight: 700; }
+.highlight :is(.nf, .nc) { font-weight: 600; }
+
+.article blockquote {
+  padding-left: var(--s6);
+  border-left: 3px solid var(--gold);
+  font-style: italic;
+}
+.article > :where(blockquote) { margin-top: var(--s7); }
+.article > :where(blockquote) + * { margin-top: var(--s7); }
+.article blockquote > * + * { margin-top: var(--s3); }
+
+.article hr { margin-top: var(--h2-gap); border: 0; border-top: 1px solid var(--rule); }
+.article hr + * { margin-top: var(--h2-gap); }
+/* A rule directly before a section head becomes that section's rule, so "---" then
+   "## Heading" opens exactly like every other section. */
+.article hr + h2 { margin-top: var(--s5); padding-top: 0; border-top: 0; }
+.article hr + h2::before { content: none; }
+.article hr:has(+ h2) { grid-column: var(--display-col); border-top-color: var(--blue); }
+
+.article sup, .article sub { position: relative; font-size: 0.68em; line-height: 0; vertical-align: baseline; }
+.article sup { top: -0.5em; }
+.article sub { bottom: -0.25em; }
+.article a.footnote { padding: 0 0.15em; color: var(--accent); font-family: var(--sans); font-weight: 600; text-decoration: none; }
+.article .footnotes {
+  margin-top: var(--h2-gap);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: 0.85em;
+}
+.article .reversefootnote { font-family: var(--sans); text-decoration: none; }
+
+.article dt { margin-top: var(--s4); font: 700 0.76em/1.4 var(--sans); }
+.article dd { margin-left: 0; }
+.article figure > figcaption { margin-top: var(--s2); color: var(--ink-2); font: 0.8125rem/1.4 var(--sans); }
+.article mark { background: var(--tint-strong); color: inherit; }
+.article abbr[title] { text-decoration: underline dotted var(--ink-3); cursor: help; }
+
+/* ---------- Footer -------------------------------------------------------- */
+
+.colophon {
+  max-width: calc(var(--wide-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 0 var(--gutter) var(--s9);
+}
+.colophon-inner {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s6);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--blue);
+}
+.colophon-title { margin: 0; color: var(--ink-2); font-size: 1rem; font-style: italic; line-height: 1.3; }
+.colophon-top {
+  flex: none;
+  padding-block: var(--s4);       /* 44px target */
+  margin-block: calc(-1 * var(--s4));
+  color: var(--blue);
+  font: 600 0.8125rem/1.3 var(--sans);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em;
+}
+.colophon-top:hover { text-decoration-color: var(--gold); text-decoration-thickness: 3px; }
+@media (min-width: 73.75em) {
+  .colophon { grid-column: 2; max-width: var(--wide); margin: 0; padding-inline: 0; }
+}
+
+/* ---------- Chart viewer (native dialog) ---------------------------------- */
+
+.viewer {
+  width: 100vw; height: 100vh; height: 100dvh;
+  max-width: none; max-height: none;
+  padding: 0; border: 0;
+  background: var(--plate); color: var(--ink);
+  overflow: hidden;
+}
+.viewer[open] { display: flex; flex-direction: column; }
+.viewer::backdrop { background: var(--backdrop, rgba(0, 17, 53, 0.8)); }   /* fallback: older browsers do not inherit variables into ::backdrop */
+@media (min-width: 48em) {
+  .viewer { width: calc(100vw - 4rem); height: calc(100vh - 4rem); height: calc(100dvh - 4rem); }
+}
+.viewer-bar {
+  display: flex; align-items: center; gap: var(--s1);
+  padding: var(--s1) var(--s2);
+  background: var(--blue);
+  color: var(--on-blue);
+}
+.viewer [hidden] { display: none; }
+.viewer-count {
+  min-width: 3.25em;
+  color: var(--gold);
+  font: 600 0.8125rem/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.viewer-btn[data-viewer-out] { margin-left: auto; }
+.viewer-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-width: 2.75rem; height: 2.75rem;
+  padding: 0 var(--s3);
+  background: none; border: 0; border-radius: 0;
+  color: inherit;
+  font: 600 0.8125rem/1 var(--sans);
+  cursor: pointer;
+}
+.viewer-btn:hover { background: rgba(251, 247, 236, 0.14); }
+.viewer-btn:disabled { opacity: 0.35; cursor: default; background: none; }
+.viewer-btn:focus-visible { outline-color: var(--gold); outline-offset: -2px; }
+.viewer-close { margin-left: var(--s3); }
+.viewer-stage {
+  display: flex; flex: 1; min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--s3);
+}
+.viewer-stage:focus-visible { outline-offset: -2px; }
+.viewer-stage img { display: block; flex: none; max-width: none; height: auto; margin: auto; cursor: zoom-in; user-select: none; -webkit-user-drag: none; }
+.viewer-stage.is-zoomed img { cursor: zoom-out; }
+.viewer-stage.is-dragging img { cursor: grabbing; }
+
+/* ---------- Progress and toast -------------------------------------------- */
+
+/* Reading progress, scaled by site.js. Narrow windows: along the foot of the blue contents
+   bar. With the rail: along the top edge of the window. */
+.progress {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  height: 3px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+@media (min-width: 73.75em) {
+  .progress { position: fixed; top: 0; bottom: auto; z-index: 30; }
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: var(--s6); z-index: 60;
+  padding: 0.6875rem var(--s4);
+  background: var(--blue);
+  border-left: 4px solid var(--gold);
+  color: var(--on-blue);
+  font: 600 0.8125rem/1.2 var(--sans);
+  opacity: 0;
+  transform: translate(-50%, 0.75rem);
+  transition: opacity 0.18s, transform 0.18s;
+  pointer-events: none;
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Motion -------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Only after load (class set by site.js): a smooth scroll during load collides with the
+     correction that re-lands a section link once the charts have taken their space. */
+  html.is-settled { scroll-behavior: smooth; }
+  /* Charts ease in as they scroll into view. Scroll-driven, so it needs no script and
+     browsers without the feature simply show the chart. */
+  @supports (animation-timeline: view()) {
+    .article > p:has(> .plate-btn) {
+      animation: plate-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes plate-in { from { opacity: 0; transform: translateY(1.5rem); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- Forced colours (Windows high contrast) ------------------------ */
+
+@media (forced-colors: active) {
+  .article > h1:where(:first-of-type) { border-image: none; border-bottom: 2px solid CanvasText; }
+  .article > :has(~ h1:first-of-type) { border-image: none; }
+  .article h2::before, .article > h1:where(:not(:first-of-type))::before { content: none; }
+  .toc a[aria-current], .rail .toc.has-marker a[aria-current] { border-left: 4px solid Highlight; text-decoration: underline; }
+  .progress { background: Highlight; forced-color-adjust: none; }
+}
+
+/* ---------- Print --------------------------------------------------------- */
+
+@media print {
+  @page { margin: 18mm 20mm; }
+  :root { --paper: #fff; --sunk: #f4f4f4; --rule: #bbb; --ink: #111; --ink-2: #333; --ink-3: #555; --blue: #111; --gold: #111; --on-blue: #111; --tint: transparent; }
+  html { scrollbar-gutter: auto; }
+  body { font-size: 10.5pt; line-height: 1.45; }
+  .masthead, .skip-link, .viewer, .toast, .anchor, .plate-hint, .sort-ind, .colophon-top { display: none !important; }
+  .article > p { animation: none !important; }
+  .article h2::before, .article > h1:where(:not(:first-of-type))::before { content: none; }
+  .page { display: block; max-width: none; padding: 0; }
+  .article { display: block; max-width: none; padding: 0; }
+  .article > * { max-width: 34em; }
+  .article > :is(h1, h2), .article > hr:has(+ h2), .article > .table-wrap:has(tr > :nth-child(6)),
+  .article > p:has(> img:only-child, > a:only-child > img:only-child, > .plate-btn),
+  .article :is(#research-questions + ol, ol.questions) { max-width: none; }
+  .article > h1:where(:first-of-type) { font-size: 30pt; padding: 10mm 0 0; border-image: none; }
+  .article > :has(~ h1:first-of-type) { padding: 10mm 0 0; border-image: none; color: inherit; }
+  .article > * + h1:where(:first-of-type) { padding-top: 6mm; }
+  .article > h1:where(:first-of-type)::before { margin-bottom: 6mm; }
+  .article h2, .article > h1:where(:not(:first-of-type)) { font-size: 17pt; margin-top: 10mm; }
+  .article h3 { font-size: 13.5pt; margin-top: 7mm; }
+  .article h4 { font-size: 11.5pt; }
+  .article :is(#research-questions + ol, ol.questions) > li { font-size: 13pt; }
+  .article :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
+  .article :is(p, li) { orphans: 3; widows: 3; }
+  .article :is(p:has(> img), .plate-btn, .table-wrap, table, tr, pre, blockquote, figure) { break-inside: avoid; }
+  .article p.label-only { break-after: avoid; }
+  .article p > img, .plate-btn > img { padding: 3mm; }
+  .plate-btn { cursor: auto; }
+  .table-wrap { overflow: visible; background: none; width: auto; }
+  .article table { font-size: 9pt; }
+  .article :is(th, td):first-child { position: static; background: none; }
+  .article a { color: inherit; background: none; text-decoration: none; }
+  .colophon { max-width: none; padding: 0; margin-top: 10mm; }
+}

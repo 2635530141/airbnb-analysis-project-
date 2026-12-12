@@ -110,31 +110,31 @@ To look at price and rating together, we fit a logistic regression predicting wh
 ### Borough Differences
 
 **What it shows.** The table compares the relationships between review sentiment, price, and rating across the five boroughs.
-We used 2,500 reviews classified by an LLM (500 per borough). Each listing's net sentiment is (positive reviews − negative reviews) / number of reviews, from −1 to 1. Price is per person per night (price / number of guests the listing accommodates).
+We used 2,500 reviews classified by an LLM (500 per borough). Each listing's net sentiment is the average of its review scores (+1 Positive, 0 Mixed, −1 Negative; Unclear reviews dropped, as above), from −1 to 1. Price is per person per night (price / number of guests the listing accommodates).
 
 | Borough | Listings | ρ with price per person | ρ with rating | Positive | Mixed | Negative |
 |---|---|---|---|---|---|---|
-| Manhattan | 375 | 0.01 | 0.32 | 86% | 10% | 2% |
-| Brooklyn | 407 | 0.07 | 0.31 | 92% | 5% | 2% |
-| Queens | 349 | 0.00 | 0.17 | 91% | 6% | 2% |
-| Bronx | 164 | −0.10 | 0.28 | 86% | 9% | 4% |
-| Staten Island | 92 | −0.26 | 0.36 | 94% | 3% | 2% |
+| Manhattan | 371 | 0.02 | 0.34 | 86% | 10% | 2% |
+| Brooklyn | 403 | 0.04 | 0.29 | 92% | 5% | 2% |
+| Queens | 346 | 0.01 | 0.19 | 91% | 6% | 2% |
+| Bronx | 163 | −0.10 | 0.29 | 86% | 9% | 4% |
+| Staten Island | 92 | −0.21 | 0.36 | 94% | 3% | 2% |
 
 ρ = Spearman correlation with listing-level net sentiment. Percentages represent review shares within each borough and may not sum to 100% due to rounding and the omission of Unclear reviews.
 
 **What we find.**
 
-- Price per person shows no significant relationship with sentiment in most boroughs. Staten Island shows a negative correlation (ρ = −0.26), but this is not statistically significant after adjusting for multiple comparisons (p = 0.06).
-- Rating is related to sentiment in every borough (all p < 0.01), most in Staten Island and least in Queens.
+- Price per person shows no significant relationship with sentiment in any borough. Staten Island shows a negative correlation (ρ = −0.21, p = 0.045), but it is not significant after adjusting for the 10 correlations in the table (Holm-adjusted p = 0.23).
+- Rating is related to sentiment in every borough (all adjusted p < 0.01), most in Staten Island (0.36) and least in Queens (0.19).
 - The pattern is similar across boroughs. Manhattan and the Bronx have more Mixed reviews; Staten Island has the most Positive.
 
 #### How Certain Are the Borough Differences?
 
-Adding 95% confidence intervals (bootstrap for the correlations) and tests to the table above:
+Adding 95% confidence intervals (bootstrap for the correlations) and tests to the table above (code: `src/borough_differences.py`; full results in `outputs/borough_correlations.csv`):
 
 - Manhattan (14.0%) and the Bronx (13.8%) have more reviews that are not Positive than Brooklyn (8.4%), Queens (9.2%), and Staten Island (6.0%). This difference is clear (p < 0.001).
-- The rating correlations overlap across boroughs; a test of whether they differ gives p = 0.14. The same test for price gives p = 0.07.
-- Staten Island's price correlation (−0.26) has a wide interval (−0.46 to −0.04). After adjusting for the 10 correlations in the table, p = 0.06, so this is weak evidence.
+- The rating correlations overlap across boroughs; a test of whether they differ gives p = 0.26. The same test for price gives p = 0.18.
+- Staten Island's price correlation (−0.21) has a wide interval (−0.41 to 0.00), so this is weak evidence.
 
 ## Summary of Findings
 
@@ -147,7 +147,7 @@ Adding 95% confidence intervals (bootstrap for the correlations) and tests to th
 
 **RQ2: How does review sentiment relate to price and rating?** Reviews tend to be more positive for listings with higher ratings (ρ = 0.25, p < 0.001), while price per person shows no significant correlation with sentiment (ρ = 0.02, p = 0.33).
 
-**Across boroughs:** Sentiment is positively associated with listing ratings in every borough (ρ = 0.17 to 0.36). We found no significant evidence that the relationships between sentiment, price, and rating differ across boroughs. Staten Island shows a possible negative relationship between price and sentiment, but this is not statistically significant after adjusting for multiple comparisons.
+**Across boroughs:** Sentiment is positively associated with listing ratings in every borough (ρ = 0.19 to 0.36). We found no significant evidence that the relationships between sentiment, price, and rating differ across boroughs. Staten Island shows a possible negative relationship between price and sentiment, but this is not statistically significant after adjusting for multiple comparisons.
 
 Overall, what guests talk about varies across boroughs, while review sentiment is more closely associated with listing ratings than with price per person.
 
@@ -155,13 +155,41 @@ Overall, what guests talk about varies across boroughs, while review sentiment i
 
 - Price data is unavailable for December 2025.
 - Approximately 90% of reviews are Positive, resulting in limited variation in sentiment.
-- 998 of 1,387 listings have only one sampled review, meaning their net sentiment scores are limited to +1, 0, or −1.
+- 990 of 1,375 listings have only one sampled review, meaning their net sentiment scores are limited to +1, 0, or −1.
 - Staten Island and the Bronx have fewer sampled listings, making their correlation estimates less precise.
 - Correlation does not imply causation. Listing ratings and review sentiment may both reflect the same guest experiences.
 - Review topics and sentiments were classified using an LLM. Although we validated the classifications against 250 hand-labeled reviews, some classification errors may remain.
 - Equal sampling across boroughs allows for balanced comparisons but does not reflect the actual distribution of reviews across NYC.
 
 
-## Repository
+## AI Use
 
-<https://github.com/2635530141/airbnb-analysis-project->
+Claude was used as a coding aid for the borough analysis (`src/borough_differences.py`), parts of the website setup, and repository cleanup. Every reported statistic in those parts was regenerated by running the committed code, and the citywide correlations were cross-checked against an independently written notebook (`src/topic_sentiment_analysis.ipynb`).
+
+## Reproducibility
+
+Code and outputs: <https://github.com/2635530141/airbnb-analysis-project->
+
+Raw data is not stored in the repository. To rerun the analysis:
+
+1. Download the New York City `listings.csv.gz` files for March, June, and September 2026 and the September 2026 `reviews.csv.gz` file from [Inside Airbnb](https://insideairbnb.com/get-the-data/). Unzip them into `data/raw/` as `listings_mar.csv`, `listings_jun.csv`, `listings_sep.csv`, and `reviews.csv`.
+2. Run `python src/merge_listings.py` to combine and filter the listings used for sampling (`data/processed/listings_combined_cleaned_2.csv`).
+3. Run `src/merging_data.ipynb` to build the listings file with guest capacity used for price per person (`data/processed/listings_combined_cleaned.csv`).
+4. Run `python src/sample_validation_reviews.py` only if reconstructing the 250-review validation sample (50 per borough) from scratch. The manually annotated validation sample is already included in `outputs/`. Run `python src/validation.py` and `python src/validation_compare.py` to compare the hand labels with Gemini's. The AI labels in `outputs/validation_*` came from earlier versions of the prompt.
+
+   **Note:** Do not rerun `src/sample_validation_reviews.py` unless reconstructing the validation sample from scratch, as it overwrites the existing manually annotated validation file.
+
+5. Add a Gemini API key to a `.env` file (`GEMINI_API_KEY=...`) and run `python src/ai_classification.py` to sample and classify the 2,500 reviews (`outputs/sample_2500_classified.csv`). The sample uses a fixed random seed (42).
+6. Run `src/overall_sentiment_distribution.ipynb` to generate the overall sentiment distribution chart (`outputs/figures/overall_sentiment_distribution.png`).
+7. Run `src/topic_sentiment_analysis.ipynb` for the topic and sentiment figures (`outputs/figures/`).
+8. Run `python src/borough_differences.py` for the borough comparison (`outputs/borough_correlations.csv` and `outputs/borough_sentiment_shares.csv`).
+
+Run the scripts from the repository root and the notebooks from `src/`.
+
+The processed listings files and classified review sample are included in the repository, so steps 6–8 can be reproduced without downloading the raw data or making additional Gemini API calls. See the repository README for environment setup and detailed execution instructions.
+
+## References
+
+- Inside Airbnb. (2026). *New York City Airbnb listings and reviews, March–September 2026* [Data set]. <https://insideairbnb.com/get-the-data/>. Licensed under CC BY 4.0.
+- Google. (2026). Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) [Large language model]. Used to classify review topics and sentiment.
+- Python libraries: pandas, NumPy, SciPy, plotnine, GeoPandas, geodatasets, seaborn, matplotlib, google-genai, python-dotenv.

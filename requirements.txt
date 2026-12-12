@@ -1,7 +1,21 @@
-jupyter
-ipykernel
+# Python 3.11+
+# Data and analysis
 numpy
 pandas
+scipy
+scikit-learn
+
+# Figures
 matplotlib
 seaborn
-scikit-learn
+plotnine
+geopandas
+geodatasets
+
+# LLM classification (src/ai_classification.py)
+google-genai
+python-dotenv
+
+# Notebooks
+jupyter
+ipykernel

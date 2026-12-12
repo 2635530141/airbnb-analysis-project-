@@ -1,7 +1,7 @@
 import pandas as pd
 
 # Load data
-listings = pd.read_csv("data/processed/listings_combined_cleaned.csv")
+listings = pd.read_csv("data/processed/listings_combined_cleaned_2.csv")
 reviews = pd.read_csv("data/raw/reviews.csv")
 
 # Filter reviews by date
