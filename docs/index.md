@@ -63,7 +63,7 @@ The use of an LLM for topic and sentiment classification may also introduce bias
 | Metric | V1 | V2 | V3 (Final) |
 |---|---:|---:|---:|
 | Topic Exact Match Accuracy | 57% | 67% | 71% |
-| Sentiment Accuracy | 96% | 97% | 96% |
+| Sentiment Accuracy | 98% | 99% | 98% |
 
 Topic exact match accuracy requires all assigned topics to match the human labels exactly. Since each review can have up to three topics, even a partial match is counted as incorrect.
 
@@ -214,14 +214,14 @@ Code and outputs: <https://github.com/2635530141/airbnb-analysis-project->
 
 Raw data is not stored in the repository. To rerun the analysis:
 
-1. Download the New York City `listings.csv.gz` files for March, June, and September 2026 and the September 2026 `reviews.csv.gz` file from [Inside Airbnb](https://insideairbnb.com/get-the-data/). Unzip them into `data/raw/` as `listings_mar.csv`, `listings_jun.csv`, `listings_sep.csv`, and `reviews.csv`.
+1. Download the New York City `listings.csv.gz` files for March, June, and September 2026 and the September 2026 `reviews.csv.gz` file from [Inside Airbnb](https://insideairbnb.com/get-the-data/). Unzip them into `data/raw/` as `listings_mar.csv`, `listings_jun.csv`, `listings_sep.csv`, and `reviews.csv`. The repository README gives a direct link to each file.
 2. Run `src/merging_data.ipynb` to build the listings file with guest capacity used for price per person (`data/processed/listings_combined_cleaned.csv`).
 3. Run `python src/merge_listings.py` to combine and filter the listings used for sampling (`data/processed/listings_combined_cleaned_2.csv`).
 4. Run `python src/sample_validation_reviews.py` only if reconstructing the 250-review validation sample (50 per borough) from scratch. The manually annotated validation sample is already included in `outputs/`. Run `python src/validation.py` and `python src/validation_compare.py` to compare the hand labels with Gemini's. The AI labels in `outputs/validation_*` came from earlier versions of the prompt.
 
    **Note:** Do not rerun `src/sample_validation_reviews.py` unless reconstructing the validation sample from scratch, as it overwrites the existing manually annotated validation file.
 
-5. Add a Gemini API key to a `.env` file (`GEMINI_API_KEY=...`) and run `python src/ai_classification.py` to sample and classify the 2,500 reviews (`outputs/sample_2500_classified.csv`). The sample uses a fixed random seed (42). The drawn sample (`outputs/sample_2500_reviews.csv`) and Gemini's labels for it (`outputs/sample_2500_ai.csv`) are included in the repository, so the script reuses them and makes no new Gemini calls. To classify again from scratch, delete `outputs/sample_2500_ai.csv` first; Gemini's labels may vary between runs.
+5. Run `python src/ai_classification.py` to sample and classify the 2,500 reviews (`outputs/sample_2500_classified.csv`). The sample uses a fixed random seed (42). The drawn sample (`outputs/sample_2500_reviews.csv`) and Gemini's labels for it (`outputs/sample_2500_ai.csv`) are included in the repository, so the script reuses them, makes no new Gemini calls, and needs no API key. To classify again from scratch, add a Gemini API key to a `.env` file (`GEMINI_API_KEY=...`) and delete `outputs/sample_2500_ai.csv` first; Gemini's labels may vary between runs.
 6. Run `src/overall_sentiment_distribution.ipynb` to generate the overall sentiment distribution chart (`outputs/figures/overall_sentiment_distribution.png`).
 7. Run `src/topic_sentiment_analysis.ipynb` for the topic and sentiment figures (`outputs/figures/`).
 8. Run `python src/borough_differences.py` for the borough comparison (`outputs/borough_correlations.csv` and `outputs/borough_sentiment_shares.csv`).

@@ -15,10 +15,9 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 key = os.environ.get("GEMINI_API_KEY", "")
 
-if not key:
-    raise ValueError("Add GEMINI_API_KEY to your .env file.")
-
-client = genai.Client(api_key=key)
+# The Gemini client is created further down, and only if there are reviews
+# left to classify. With the committed labels in outputs/, no key is needed.
+client = None
 
 # Test Gemini API connection
 GEMINI_MODEL = "gemini-3.5-flash-lite"
@@ -308,6 +307,12 @@ else:
 left = (~sample["review_id"].isin(done)).sum()
 print(f"\nModel: {GEMINI_MODEL}")
 print(f"Left to classify: {left} (at least {left * SLEEP_SECONDS / 3600:.1f} hours)")
+
+# A Gemini API key is only needed when there is something left to classify
+if left > 0:
+    if not key:
+        raise ValueError("Add GEMINI_API_KEY to your .env file.")
+    client = genai.Client(api_key=key)
 
 classified_this_run = 0
 failures_in_a_row = 0

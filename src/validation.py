@@ -23,6 +23,22 @@ assert human["review_id"].is_unique
 assert ai["review_id"].is_unique
 assert set(human["review_id"]) == set(ai["review_id"])
 
+# Check that the hand labels use the allowed categories (catches typos)
+TOPICS = {"Location", "Host", "Amenities", "Check-in",
+          "Price", "Cleanliness", "Other"}
+SENTIMENTS = {"Positive", "Negative", "Mixed", "Unclear"}
+
+bad_sentiments = set(human["sentiment"].str.strip()) - SENTIMENTS
+bad_topics = {
+    t.strip()
+    for value in human["topic"]
+    for t in value.split(";")
+    if t.strip()
+} - TOPICS
+
+assert not bad_sentiments, f"Unexpected hand sentiment labels: {bad_sentiments}"
+assert not bad_topics, f"Unexpected hand topic labels: {bad_topics}"
+
 # Rename human label columns
 human = human.rename(columns={
     "topic": "human_topic",

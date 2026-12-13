@@ -414,5 +414,6 @@ def fig_model():
 
 fig_city()
 fig_model()
-pd.DataFrame(rows).to_csv(OUT_DIR / "rq_gap_results.csv", index=False)
+# Rounded so the file is identical on every machine (unrounded floats differ around the 13th decimal)
+pd.DataFrame(rows).round(6).to_csv(OUT_DIR / "rq_gap_results.csv", index=False)
 print("\nSaved 2 figures to", IMG_DIR, "and", OUT_DIR / "rq_gap_results.csv")

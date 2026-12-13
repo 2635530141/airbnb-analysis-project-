@@ -17,12 +17,14 @@ This project uses LLM-based text classification to study guest reviews of New Yo
 
 The analysis uses publicly available data from [Inside Airbnb](https://insideairbnb.com/get-the-data/), released under a Creative Commons Attribution 4.0 license. Raw files are excluded from version control. To reconstruct the pipeline, download the New York City files below and decompress them into `data/raw/`:
 
-| Inside Airbnb file | Local path |
-|---|---|
-| `listings.csv.gz`, March 2026 | `data/raw/listings_mar.csv` |
-| `listings.csv.gz`, June 2026 | `data/raw/listings_jun.csv` |
-| `listings.csv.gz`, September 2026 | `data/raw/listings_sep.csv` |
-| `reviews.csv.gz`, September 2026 | `data/raw/reviews.csv` |
+| Inside Airbnb file | Direct link | Local path |
+|---|---|---|
+| `listings.csv.gz`, March 2026 | [2026-03-16 snapshot](https://data.insideairbnb.com/united-states/ny/new-york-city/2026-03-16/data/listings.csv.gz) | `data/raw/listings_mar.csv` |
+| `listings.csv.gz`, June 2026 | [2026-06-14 snapshot](https://data.insideairbnb.com/united-states/ny/new-york-city/2026-06-14/data/listings.csv.gz) | `data/raw/listings_jun.csv` |
+| `listings.csv.gz`, September 2026 | [2026-09-14 snapshot](https://data.insideairbnb.com/united-states/ny/new-york-city/2026-09-14/data/listings.csv.gz) | `data/raw/listings_sep.csv` |
+| `reviews.csv.gz`, September 2026 | [2026-09-14 snapshot](https://data.insideairbnb.com/united-states/ny/new-york-city/2026-09-14/data/reviews.csv.gz) | `data/raw/reviews.csv` |
+
+As of December 2026, the Inside Airbnb download page links only the September snapshot, but the March and June files can still be downloaded from the direct links above. Inside Airbnb removes older snapshots over time; if a link no longer works, the snapshot can be requested from Inside Airbnb.
 
 Processed listings files and the classified review sample are committed, so the downstream analyses (steps 6–9) can be reproduced without the raw data or API access.
 
@@ -44,7 +46,7 @@ Or with [uv](https://docs.astral.sh/uv/), which installs the exact locked versio
 uv sync
 ```
 
-LLM classification (step 5) requires a Gemini API key, read from a `.env` file in the repository root (`GEMINI_API_KEY=...`). This file is excluded by `.gitignore` and must not be committed. The borough map in step 7 downloads New York City borough boundaries through `geodatasets` on first run, so it needs an internet connection.
+Classifying reviews with Gemini (step 5) requires a Gemini API key, read from a `.env` file in the repository root (`GEMINI_API_KEY=...`). This file is excluded by `.gitignore` and must not be committed. The key is only needed when there are reviews left to classify: with the committed sample and labels in `outputs/`, step 5 makes no API calls and runs without a key. The borough map in step 7 downloads New York City borough boundaries through `geodatasets` on first run, so it needs an internet connection.
 
 ## Pipeline
 
@@ -62,6 +64,8 @@ Scripts are executed from the repository root; notebooks are executed from `src/
 | 8 | `python src/borough_differences.py` | Calculate borough-level correlations, bootstrap intervals, multiplicity adjustments, and heterogeneity tests | `outputs/borough_correlations.csv`, `outputs/borough_sentiment_shares.csv` |
 | 9 | `python src/analysis.py` | Generate the citywide topic share chart, conduct RQ1 statistical tests, and perform RQ2 logistic regression and robustness checks | `docs/img/topic_share_citywide.png`, `docs/img/rating_price_model_by_borough.png`, `outputs/rq_gap_results.csv` |
 
+Four of the figures on the website are copies of step 6 and step 7 outputs: `overall_sentiment_distribution.png`, `topic_proportion_heatmap_revised2.png`, `top3_topics_map_revised2.png`, and `sentiment_correlation_deciles_revised2.png` in `docs/img/` are identical to the files with the same names in `outputs/figures/`. After regenerating those figures, copy them to `docs/img/` to update the website.
+
 `notebooks/exploration/topic_sentiment_analysis_original.ipynb` contains the original version of the analysis and is retained for reference. `src/topic_sentiment_analysis.ipynb` contains the revised analysis and visualizations.
 
 ### Reproducing the downstream analyses
@@ -71,6 +75,8 @@ To reproduce steps 6–9 using the committed processed data and classified revie
 ### Validation data
 
 The manually annotated validation sample and model labels from earlier prompt versions are already included in `outputs/`. Step 4 can be run directly using these files.
+
+Step 4 writes `outputs/disagreements.csv`, which is regenerated on every run and not version-controlled. `outputs/disagreements_reviewed.csv` is the hand-reviewed copy made during prompt development, with the reviewers' decisions and notes.
 
 Do not rerun step 3 unless reconstructing the validation sample from scratch, as it overwrites the existing manually annotated validation file.
 
