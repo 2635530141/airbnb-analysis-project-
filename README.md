@@ -92,3 +92,11 @@ outputs/figures/       Generated analysis figures
 docs/                  Project website (GitHub Pages)
 docs/img/              Figures displayed on the project website
 ```
+
+## Team Roles and Contributions
+
+- Minkyung (Anne) Kim – Led the development of the LLM-based classification approach, contributed to data preprocessing, prompt development and validation, conducted overall sentiment analysis, reviewed data visualizations, and contributed to website development, documentation, and README editing.
+- David He – Led review sampling (2,500 reviews), analyzed review topics across boroughs and sentiment in relation to price and rating, conducted statistical tests and robustness checks, and contributed to the website design and layout.
+- Stephen Wu – Led data visualization, contributed to data preprocessing, analyzed review topics across boroughs and sentiment in relation to price and rating, and contributed to website and README editing.
+- Deanne Balsbaugh – Led borough-level comparisons of sentiment, price, and rating relationships, contributed to data preprocessing, performed reproducibility testing, and contributed to website and README editing.
+- Justin Kaye – Contributed to website development.
