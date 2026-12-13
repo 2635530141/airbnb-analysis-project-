@@ -4,8 +4,8 @@ Fills the gaps in the RQ1 / RQ2 analysis on docs/index.md.
 What it adds
   RQ1  citywide topic shares; tests of whether topic shares differ by borough;
        whether the "#1 topic" in each borough is a real lead or a tie.
-  RQ2  confidence intervals + a formal test of whether the borough correlations
-       differ; a review-level model that puts price and rating in one model.
+  RQ2  the sentiment mix by borough; a review-level model that puts price and
+       rating in one model. (The borough correlations are in src/borough_differences.py.)
 
 Run     python src/analysis.py   (from the repository root)
 Reads   outputs/sample_2500_classified.csv, data/processed/listings_combined_cleaned.csv
@@ -30,7 +30,6 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, FuncFormatter
 from scipy import stats
 from scipy.special import expit
-from scipy.stats import rankdata
 from statsmodels.stats.multitest import multipletests
 from statsmodels.stats.proportion import proportion_confint
 
@@ -53,10 +52,7 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 TOPICS = ["Amenities", "Host", "Location", "Cleanliness", "Other", "Check-in", "Price"]  # same order as the heatmap on the page
 BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"]
-SEED = 42
-N_BOOT = 5000
 RATING_CAP = 5.05   # rating curve: x = -log(5.05 - rating); ratings bunch near 5, so the curve must bend there
-rng = np.random.default_rng(SEED)
 rows = []           # table behind the figures -> outputs/rq_gap_results.csv
 
 
@@ -76,12 +72,8 @@ df["price_pp"] = df["ave_price_quote_price_per_night"] / df["accommodates"]   # 
 df["words"] = df["comments"].str.split().str.len()
 for t in TOPICS:
     df[t] = df["llm_topic"].apply(lambda s, t=t: t in [x.strip() for x in s.split(";")]).astype(int)
-df["sent"] = df["llm_sentiment"].map({"Positive": 1, "Negative": -1}).fillna(0)   # same coding as the page
+df["sent"] = df["llm_sentiment"].map({"Positive": 1, "Negative": -1}).fillna(0)   # +1 / 0 / -1; only used after Unclear reviews are dropped
 df["not_pos"] = (df["llm_sentiment"] != "Positive").astype(int)
-
-# one row per listing (as in borough_differences.py): net sentiment = mean of +1 / 0 / -1
-lst = (df.groupby(["listing_id", "borough", "price_pp", "rating"])
-         .agg(net=("sent", "mean"), n=("sent", "size")).reset_index())
 
 
 def pct(x, d=0):
@@ -171,44 +163,6 @@ for t in TOPICS:
 
 # =================================================================== RQ2
 print("\n" + "=" * 70, "\nRQ2  sentiment vs price and rating\n" + "=" * 70)
-
-
-def boot_rho(x, y, nb=N_BOOT):
-    """Bootstrap Spearman rho: resample listings with replacement."""
-    n = len(x)
-    idx = rng.integers(0, n, (nb, n))
-    rx, ry = rankdata(x[idx], axis=1), rankdata(y[idx], axis=1)
-    rx -= rx.mean(1, keepdims=True)
-    ry -= ry.mean(1, keepdims=True)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        r = (rx * ry).sum(1) / np.sqrt((rx ** 2).sum(1) * (ry ** 2).sum(1))
-    return r[np.isfinite(r)]
-
-
-rho = {}
-for g in BOROUGHS + ["All boroughs"]:
-    s = lst if g == "All boroughs" else lst[lst.borough == g]
-    for var, key in [("price_pp", "price"), ("rating", "rating")]:
-        r, p = stats.spearmanr(s.net, s[var])
-        bs = boot_rho(s.net.values, s[var].values)
-        lo, hi = np.percentile(bs, [2.5, 97.5])
-        z = np.arctanh(np.clip(bs, -0.9999, 0.9999))
-        rho[(g, key)] = dict(rho=r, p=p, lo=lo, hi=hi, se_z=z.std(ddof=1), z=np.arctanh(r), n=len(s))
-tab = pd.DataFrame(rho).T
-p10 = [rho[(b, k)]["p"] for b in BOROUGHS for k in ("price", "rating")]
-holm = dict(zip([(b, k) for b in BOROUGHS for k in ("price", "rating")], multipletests(p10, method="holm")[1]))
-for (g, k), v in rho.items():
-    extra = f"  Holm p={holm[(g, k)]:.4f}" if (g, k) in holm else ""
-    print(f"rho {g:14s} {k:7s} n={v['n']:4d}  {v['rho']:+.2f}  [{v['lo']:+.2f}, {v['hi']:+.2f}]  p={v['p']:.4f}{extra}")
-
-het = {}
-for k in ("price", "rating"):
-    s = pd.DataFrame([rho[(b, k)] for b in BOROUGHS])
-    w = 1 / s.se_z ** 2
-    zbar = (w * s.z).sum() / w.sum()
-    Q = (w * (s.z - zbar) ** 2).sum()
-    het[k] = stats.chi2.sf(Q, len(BOROUGHS) - 1)
-    print(f"do the 5 borough correlations differ? {k}: Q(4)={Q:.2f}, p={het[k]:.3f}")
 
 # sentiment mix
 ct = pd.crosstab(df.borough, df.llm_sentiment).reindex(BOROUGHS)[["Positive", "Mixed", "Negative", "Unclear"]]
@@ -326,11 +280,8 @@ for k, (pr, orp, pp_) in rob.items():
 w_lin_r = wald_interaction("pos ~ r10*C(bor) + lp2", "r10")
 w_lin_p = wald_interaction("pos ~ r10 + lp2*C(bor)", "lp2")
 print(f"  straight-line version: borough x rating p={w_lin_r[1]:.2f}, borough x price p={w_lin_p[1]:.2f}")
-raw_price = df.groupby(["listing_id", "ave_price_quote_price_per_night", "rating"]).sent.mean().reset_index()
-print("  listing-level rho, raw nightly price vs net sentiment:",
-      round(stats.spearmanr(raw_price.sent, raw_price.ave_price_quote_price_per_night)[0], 3))
-print("  listing-level rho, price per person vs rating:", round(stats.spearmanr(lst.price_pp, lst.rating)[0], 2))
-print("  listings with only one sampled review:", int((lst.n == 1).sum()), "of", len(lst))
+per_listing = rv.groupby("listing_id").size()   # Unclear reviews dropped, as in borough_differences.py
+print("  listings with only one sampled review:", int((per_listing == 1).sum()), "of", len(per_listing))
 for var_, lab_ in [("rating", "rating"), ("price_pp", "price per person")]:   # the numbers under the deciles figure
     r_, p_ = stats.spearmanr(rv.sent, rv[var_])
     print(f"  review-level pooled rho on the {len(rv)} reviews with a clear sentiment label: {lab_} {r_:.2f} (p = {p_:.2g})")

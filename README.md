@@ -62,7 +62,7 @@ Scripts are executed from the repository root; notebooks are executed from `src/
 | 8 | `python src/borough_differences.py` | Calculate borough-level correlations, bootstrap intervals, multiplicity adjustments, and heterogeneity tests | `outputs/borough_correlations.csv`, `outputs/borough_sentiment_shares.csv` |
 | 9 | `python src/analysis.py` | Generate the citywide topic share chart, conduct RQ1 statistical tests, and perform RQ2 logistic regression and robustness checks | `docs/img/topic_share_citywide.png`, `docs/img/rating_price_model_by_borough.png`, `outputs/rq_gap_results.csv` |
 
-`src/topic_sentiment_analysis_original.ipynb` contains the original version of the analysis and is retained for reference. `src/topic_sentiment_analysis.ipynb` contains the revised analysis and visualizations.
+`notebooks/exploration/topic_sentiment_analysis_original.ipynb` contains the original version of the analysis and is retained for reference. `src/topic_sentiment_analysis.ipynb` contains the revised analysis and visualizations.
 
 ### Reproducing the downstream analyses
 
@@ -86,7 +86,7 @@ Do not rerun step 3 unless reconstructing the validation sample from scratch, as
 data/raw/              Inside Airbnb source files (not version-controlled)
 data/processed/        Cleaned listing-level data
 src/                   Analysis scripts and notebooks
-notebooks/exploration/ Preliminary data-cleaning notebooks, retained for reference
+notebooks/exploration/ Preliminary data-cleaning notebooks and the original analysis notebook, retained for reference
 outputs/               Classified reviews, validation files, and result tables
 outputs/figures/       Generated analysis figures
 docs/                  Project website (GitHub Pages)
