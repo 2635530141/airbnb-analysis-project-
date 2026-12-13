@@ -2,7 +2,7 @@
 
 Final project for COMPSS 211A (Master of Computational Social Science, UC Berkeley, Fall 2026). The project website is built from `docs/index.md` and published with GitHub Pages.
 
-**Authors:** Justin Kaye, Stephen Wu, David He, Deanne Balsbaugh, Anne Kim
+**Authors:** Justin Kaye, Stephen Wu, David He, Deanne Balsbaugh, Minkyung (Anne) Kim
 
 ## Overview
 
