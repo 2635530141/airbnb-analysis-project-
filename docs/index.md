@@ -118,22 +118,32 @@ We then split the reviews into ten groups (deciles) by the listing's price per p
 
 **What we find.** Sentiment generally increases with listing ratings but shows no significant correlation with price per person. Reviews of the lowest-rated listings tend to be less positive.
 
-### Price and Rating in One Model
+### Price and Rating Together
 
-To look at price and rating together, we fit a logistic regression predicting whether a review is Positive (vs. Mixed or Negative) from the listing's rating, its price per person, and its borough. This uses 2,477 reviews (Unclear reviews dropped), with standard errors clustered by listing.
+To look at price and rating together, we fit logistic regressions predicting whether a review is Positive (vs. Mixed or Negative). They use 2,477 reviews in total (Unclear reviews dropped), with standard errors clustered by listing. These are separate models, and each one answers a different question:
 
-**What it shows.** Each panel shows the predicted chance that a review is Positive. The top row varies the listing's rating, with price per person held at the borough's median. The bottom row varies price per person (log scale), with rating held at the borough's median. The blue line is the model fitted to that borough alone, with its 95% confidence band. The grey line is the citywide slope, shifted to the borough's level. The circles are the actual share of Positive reviews in each fifth of the borough's reviews.
+- **Citywide model.** One model for all five boroughs, using the listing's rating, its price per person, and its borough. It gives one rating slope and one price slope for the whole city.
+- **Borough models.** Five models, one fitted to each borough's reviews alone (493 to 498 reviews each), using rating and price per person. Each borough gets its own slopes.
+- **Interaction models.** Three versions of the citywide model that let the rating slope, the price slope, or both differ by borough. They test whether the slopes differ across boroughs.
+
+**What it shows.** Each panel shows the predicted chance that a review is Positive. The top row varies the listing's rating, with price per person held at the borough's median. The bottom row varies price per person (log scale), with rating held at the borough's median. The blue line is the borough model for that borough, with its 95% confidence band. The grey line is the slope from the citywide model, shifted to the borough's level. The circles are the actual share of Positive reviews in each fifth of the borough's reviews.
 
 ![Predicted chance of a Positive review by rating and price, for each borough](img/rating_price_model_by_borough.png)
 
 **What we find.**
 
-- Rating is significantly associated with review sentiment (p < 0.001), and it is clear in each borough on its own (all p < 0.001). With price held at the median, the predicted chance of a Positive review rises from 67% at a 4.3 rating to 93% at 4.85 and 99% at 5.0.
-- Price has no clear link. The bottom-row lines are nearly flat: doubling the price per person multiplies the odds of a Positive review by 0.88 (95% CI 0.71 to 1.08, p = 0.23). Brooklyn alone shows a slight downward slope (p = 0.04), but not after adjusting for testing five boroughs (p = 0.22).
-- The blue and grey lines nearly overlap, so the curves do not clearly differ by borough (rating: p = 0.29; price: p = 0.69).
-- The results hold when Unclear reviews are counted as not positive, when room type is added, and when rating enters as a straight line.
+- Rating is significantly associated with review sentiment in the citywide model (p < 0.001), and in each of the five borough models (all p < 0.001). In the citywide model, with price held at the median, the predicted chance of a Positive review rises from 67% at a 4.3 rating to 93% at 4.85 and 99% at 5.0.
+- Price has no clear link. The bottom-row lines are nearly flat. In the citywide model, doubling the price per person multiplies the odds of a Positive review by 0.88 (95% CI 0.71 to 1.08, p = 0.23). Among the borough models, Brooklyn alone shows a slight downward slope (p = 0.04), but not after adjusting for testing five boroughs (p = 0.22).
+- The blue and grey lines nearly overlap. The interaction models find no clear difference between boroughs (rating slope: p = 0.29; price slope: p = 0.69; both together: p = 0.48).
+- The citywide model's results hold when Unclear reviews are counted as not positive, when room type is added, and when rating enters as a straight line.
 
-**What it means.** At the same price, listings with higher ratings tend to receive more positive reviews. After accounting for rating, price per person shows no significant relationship with the probability of a Positive review. This supports the findings from the decile chart above. We found no significant evidence that these relationships differ across boroughs. Like the other results, these are associations, not causes.
+**What it means.** Each model supports a different part of the conclusion:
+
+- **Citywide model:** at the same price and in the same borough, listings with higher ratings tend to receive more positive reviews. After accounting for rating, price per person shows no significant relationship with the probability of a Positive review. This supports the findings from the decile chart above.
+- **Borough models:** the rating pattern appears in each borough on its own. No borough's price slope is significant after adjusting for five tests.
+- **Interaction models:** we found no significant evidence that the rating or price relationships differ across boroughs.
+
+Like the other results, these are associations, not causes.
 
 ### Borough Differences
 
@@ -173,9 +183,15 @@ Adding 95% confidence intervals (bootstrap for the correlations) and tests to th
 - Host is the most frequently mentioned topic in the Bronx (59%), closely followed by Amenities.
 - Staten Island has the highest proportion of reviews mentioning Cleanliness (32%).
 
-**RQ2: How does review sentiment relate to price and rating?** Reviews tend to be more positive for listings with higher ratings (ρ = 0.25, p < 0.001), while price per person shows no significant correlation with sentiment (ρ = 0.02, p = 0.33).
+**RQ2: How does review sentiment relate to price and rating?** We answered this with several separate analyses. They are different models, so each result is reported on its own:
 
-**Across boroughs:** Sentiment is positively associated with listing ratings in every borough (ρ = 0.19 to 0.36). We found no significant evidence that the relationships between sentiment, price, and rating differ across boroughs. Staten Island shows a possible negative relationship between price and sentiment, but this is not statistically significant after adjusting for multiple comparisons.
+- **Citywide correlations (2,477 reviews).** Reviews tend to be more positive for listings with higher ratings (ρ = 0.25, p < 0.001), while price per person shows no significant correlation with sentiment (ρ = 0.02, p = 0.33).
+- **Citywide regression model (rating, price per person, and borough together).** Higher ratings are associated with a higher chance of a Positive review (p < 0.001). After accounting for rating, price per person shows no significant relationship (odds ratio 0.88 per doubling of price, p = 0.23).
+- **Five separate borough regression models.** Rating is associated with a higher chance of a Positive review in each borough (all p < 0.001). No borough's price slope is significant after adjusting for five tests (Brooklyn: p = 0.04 before adjusting, 0.22 after).
+- **Regression models with borough interactions.** These test whether the rating and price slopes differ across boroughs. We found no significant evidence that they do (rating: p = 0.29; price: p = 0.69).
+- **Listing-level correlations by borough.** Sentiment is positively associated with listing ratings in every borough (ρ = 0.19 to 0.36). Staten Island shows a possible negative relationship between price and sentiment (ρ = −0.21), but this is not statistically significant after adjusting for multiple comparisons. Tests of whether these correlations differ across boroughs are not significant (rating: p = 0.26; price: p = 0.18).
+
+These analyses differ in their unit (reviews or listings) and in their outcome (a sentiment score or the chance of a Positive review), so their numbers should not be combined into one estimate. They do point in the same direction.
 
 Overall, what guests talk about varies across boroughs, while review sentiment is more closely associated with listing ratings than with price per person.
 
