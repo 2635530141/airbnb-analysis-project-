@@ -229,7 +229,7 @@ Raw data is not stored in the repository. To rerun the analysis:
 
 Run the scripts from the repository root and the notebooks from `src/`.
 
-The processed listings files and classified review sample are included in the repository, so steps 6–9 can be reproduced without downloading the raw data or making additional Gemini API calls. See the Environment section below for setup and the repository README for detailed execution instructions.
+The processed listings files, validation data, and classified review sample are included in the repository, so steps 4–9 can be reproduced without downloading the raw data or making additional Gemini API calls. See the Environment section below for setup and the repository README for detailed execution instructions.
 
 ## Environment
 
