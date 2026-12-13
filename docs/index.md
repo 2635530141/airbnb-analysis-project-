@@ -205,7 +205,6 @@ Furthermore, the predominance of positive reviews and the concentration of high 
 
 ## Limitations
 
-- Price data is unavailable for December 2025.
 - Approximately 90% of reviews are Positive, resulting in limited variation in sentiment.
 - 990 of 1,375 listings have only one sampled review, meaning their net sentiment scores are limited to +1, 0, or −1.
 - Staten Island and the Bronx have fewer sampled listings, making their correlation estimates less precise.
